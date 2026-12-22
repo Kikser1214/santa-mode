@@ -1,0 +1,12 @@
+node_modules
+dist
+shots
+.env*
+*.log
+__pycache__
+*.pyc
+.claude/settings.local.json
+
+# an older trailer, not used by the site
+public/media/santa-mode.mp4
+public/media/santa-mode.jpg

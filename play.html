@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Santa Mode</title>
+    <style>
+      html, body, #app { margin: 0; height: 100%; background: #0b1430; overflow: hidden; }
+      /* shown while the town is being built; transforms only, so it moves even when the page is busy */
+      #splash { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; justify-items: center; gap: 22px; background: radial-gradient(circle at 50% 42%, #23408a, #0b1430 62%); color: #fff4e0; font: 800 19px/1.3 "Segoe UI", system-ui, sans-serif; transition: opacity .35s; }
+      #splash.out { opacity: 0; pointer-events: none; }
+      #splash svg { width: 132px; animation: sp-hop .52s cubic-bezier(.3, 0, .7, 1) infinite alternate; }
+      #splash i { display: block; width: 210px; height: 14px; border-radius: 9px; border: 3px solid #0a1026; background: #0a1026; overflow: hidden; }
+      #splash i { width: 260px; }
+      #splash i b { display: block; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; transform-origin: 0 50%; transform: scaleX(var(--k, .04)); transition: transform .3s ease-out; }
+      #splash i b::after { content: ''; display: block; width: 200%; height: 100%; background: repeating-linear-gradient(115deg, #e0283d 0 12px, #fff3f0 12px 24px); animation: sp-roll 1.1s linear infinite; }
+      @keyframes sp-hop { from { transform: translateY(0) rotate(-7deg); } to { transform: translateY(-20px) rotate(7deg); } }
+      @keyframes sp-roll { to { transform: translateX(-53px); } }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="splash" role="status">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><g stroke="#0a1026" stroke-width="5" stroke-linejoin="round"><path d="M16 60C18 26 44 6 74 16c10 4 14 12 13 20L70 30c8 8 12 18 12 30z" fill="#e0283d"/><circle cx="87" cy="38" r="9" fill="#fff"/><rect x="8" y="54" width="80" height="18" rx="9" fill="#fff"/></g></svg>
+      <i><b></b></i>
+      <span>Waking up the elves</span>
+    </div>
+    <!-- src/app/main.ts is the game shell. It builds the whole town while it loads, so let the splash be drawn first. -->
+    <script type="module">
+      const go = () => import('/src/app/main.ts');
+      const late = setTimeout(go, 400); // a tab opened in the background draws no frames
+      requestAnimationFrame(() => setTimeout(() => (clearTimeout(late), go()), 0));
+    </script>
+  </body>
+</html>

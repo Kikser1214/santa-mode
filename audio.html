@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Santa Mode · audio test (dev)</title>
+    <style>
+      html, body { margin: 0; min-height: 100%; background: #0b1430; color: #dfe9f5; font: 14px/1.4 system-ui, sans-serif; }
+      #app { padding: 24px; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { mountAudioTestPanel } from '/src/audio/index.ts';
+      mountAudioTestPanel(document.getElementById('app'));
+      window.__ready = true;
+    </script>
+  </body>
+</html>

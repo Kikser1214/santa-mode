@@ -1,0 +1,76 @@
+/* "How to play": one picture, tags that point at things, two lines. */
+.sx-sheet.guide { gap: 12px; padding: 16px 20px 16px; width: min(900px, 100%, calc((100vh - 268px) * 16 / 9 + 50px)); outline: none; touch-action: pan-y; }
+.guide header small { display: block; margin-bottom: 5px; font: 800 14px/1 var(--sans); color: #ffd166; }
+.guide h2 { font-size: clamp(24px, 4.6vmin, 36px); text-wrap: balance; }
+.guide .pic { position: relative; flex: none; aspect-ratio: 16 / 9; width: 100%; border: 4px solid var(--line); border-radius: 18px; background: #26335f; overflow: hidden; cursor: pointer; }
+.guide .pic img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; transition: opacity 0.12s; }
+.guide .pic.wait img { opacity: 0; }
+.guide .tags { position: absolute; inset: 0; pointer-events: none; }
+
+/* a tag: its tip sits exactly on the thing */
+.guide .tag { --face: #fff6e6; --ink: #16204a; position: absolute; width: 0; height: 0; }
+.guide .tag > div { position: absolute; letter-spacing: 0; width: max-content; max-width: 190px; padding: 6px 12px 8px; border: 3px solid var(--line); border-radius: 13px; background: var(--face); color: var(--ink); box-shadow: 0 4px 0 rgba(5, 9, 22, 0.45); }
+.guide .tag > div::after { content: ''; position: absolute; width: 14px; height: 14px; background: var(--face); border: solid var(--line); border-width: 0 3px 3px 0; }
+.guide .tag b { display: block; font-size: 17px; line-height: 1.1; }
+.guide .tag span { display: block; margin-top: 2px; font: 700 14px/1.2 var(--sans); text-wrap: balance; }
+.guide .tag.gold { --face: #ffd668; }
+.guide .tag.red { --face: #e0283d; --ink: #fff; }
+.guide .tag.green { --face: #1c8f50; --ink: #fff; }
+.guide .tag.blue { --face: #8df3ff; }
+.guide .tag.up > div { left: 0; bottom: 11px; translate: calc(var(--dx, 0px) - 50%) 0; }
+.guide .tag.up > div::after { left: calc(50% - var(--dx, 0px)); bottom: -10px; translate: -50% 0; rotate: 45deg; }
+.guide .tag.down > div { left: 0; top: 11px; translate: calc(var(--dx, 0px) - 50%) 0; }
+.guide .tag.down > div::after { left: calc(50% - var(--dx, 0px)); top: -10px; translate: -50% 0; rotate: 225deg; }
+.guide .tag.left > div { right: 11px; top: 0; translate: 0 -50%; }
+.guide .tag.left > div::after { right: -10px; top: 50%; translate: 0 -50%; rotate: -45deg; }
+.guide .tag.right > div { left: 11px; top: 0; translate: 0 -50%; }
+.guide .tag.right > div::after { left: -10px; top: 50%; translate: 0 -50%; rotate: 135deg; }
+/* the four panels carry titles, not pointers */
+.guide [data-pic='year'] .tag > div { left: 0; top: 0; translate: none; }
+.guide [data-pic='year'] .tag > div::after { display: none; }
+
+/* the counters stand close together: one sentence each */
+.guide [data-pic='numbers'] .tag > div { max-width: none; padding: 5px 11px 7px; }
+.guide [data-pic='numbers'] .tag b, .guide [data-pic='numbers'] .tag span { display: inline; }
+.guide [data-pic='numbers'] .tag b { margin-right: 5px; font-size: 15px; }
+
+.guide .lines { display: grid; gap: 3px; text-align: center; }
+.guide .lines p { font: 700 18px/1.32 var(--sans); color: #e6edfb; text-wrap: balance; }
+.guide footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.guide footer .back { justify-self: start; }
+.guide footer .next { justify-self: end; min-width: 132px; }
+.guide .dots { display: flex; }
+.guide .dots button { appearance: none; border: 0; padding: 12px 5px; background: none; cursor: pointer; }
+.guide .dots i { display: block; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--line); background: #5a6cb0; }
+.guide .dots button:hover i { background: #8d9ddb; }
+.guide .dots [aria-current] i { background: #ffd166; scale: 1.25; }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .sx-sheet.guide { padding: 14px 13px 12px; width: min(100%, calc((100vh - 268px) * 0.893 + 36px)); }
+  .guide .pic { aspect-ratio: 750 / 840; }
+  .guide .tag > div { max-width: 138px; padding: 5px 9px 6px; border-radius: 11px; }
+  .guide .tag b { font-size: 15px; }
+  .guide [data-pic='numbers'] .tag > div { max-width: 190px; padding: 4px 9px 6px; }
+  .guide .tag span { font-size: 13px; line-height: 1.15; }
+  .guide .lines p { font-size: 16px; }
+  .guide .dots button { padding: 12px 3px; }
+  .guide footer .next { min-width: 104px; }
+}
+/* a phone on its side: the words move next to the picture */
+@media (max-height: 520px) and (orientation: landscape) {
+  .sx-sheet.guide { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 236px; gap: 8px 16px; width: min(900px, 100%); padding: 12px 14px; }
+  .guide .pic { grid-area: 1 / 1 / 4 / 2; align-self: center; width: min(100%, calc((100vh - 62px) * 16 / 9)); justify-self: center; }
+  .guide header { grid-area: 1 / 2; align-items: start; }
+  .guide h2 { font-size: 22px; }
+  .guide .lines { grid-area: 2 / 2; align-content: center; gap: 10px; text-align: left; }
+  .guide .lines p { font-size: 16px; }
+  .guide footer { grid-area: 3 / 2; grid-template-columns: auto 1fr; gap: 6px 8px; }
+  .guide footer .dots { grid-area: 1 / 1 / 2 / 3; justify-self: center; }
+  .guide .dots button { padding: 6px 4px; }
+  .guide footer .next { min-width: 0; }
+  .guide .tag > div { max-width: 174px; padding: 4px 9px 5px; border-radius: 11px; }
+  .guide .tag b { font-size: 14px; }
+  .guide .tag span { font-size: 12.5px; line-height: 1.15; }
+  .guide [data-pic='numbers'] .tag > div { padding: 2px 8px 4px; }
+  .guide [data-pic='numbers'] .tag b { font-size: 12.5px; }
+}

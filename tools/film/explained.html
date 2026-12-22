@@ -1,0 +1,315 @@
+<!doctype html>
+<!-- The explainer's picture: explained.mjs opens this page and asks for one moment after the other with __frame(t). Everything is a function of t. -->
+<meta charset="utf-8" />
+<style>
+  :root { --ink: #0a1026; --cream: #fff6e6; --red: #e0283d; --gold: #ffc53d; --green: #35c46a; --cyan: #7df4ff; --chunk: 'Segoe UI Black', 'Arial Black', 'Arial Rounded MT Bold', system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--ink); font-family: var(--chunk); font-weight: 900; }
+  #stage, .layer, .shot { position: absolute; inset: 0; overflow: hidden; }
+  .shot img { position: absolute; inset: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+  .word { position: absolute; white-space: nowrap; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.9; color: var(--cream); -webkit-text-stroke: 0.15em var(--ink); paint-order: stroke fill; text-shadow: 0 0.09em 0 var(--ink); will-change: transform; }
+  .stamp { position: absolute; padding: 0.06em 0.28em 0.12em; border: 0.11em solid var(--red); border-radius: 0.14em; color: var(--red); background: #fff6e6f2; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; box-shadow: 0 0 0 0.05em var(--ink), 0 0.1em 0 0.05em var(--ink); white-space: nowrap; }
+  .chip { position: absolute; padding: 0.18em 0.5em 0.24em; border-radius: 0.4em; background: var(--ink); color: var(--cream); border: 3px solid var(--cream); font-size: 26px; white-space: nowrap; }
+  svg { position: absolute; overflow: visible; }
+  .card { position: absolute; background: var(--cream); border: 6px solid var(--ink); border-radius: 26px; box-shadow: 0 9px 0 var(--ink); }
+  .card b { position: absolute; left: -30px; right: -30px; bottom: -62px; text-align: center; font-size: 30px; color: var(--cream); -webkit-text-stroke: 0.18em var(--ink); paint-order: stroke fill; line-height: 1; }
+  .logo { position: relative; display: inline-block; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.045em; transform: rotate(-3deg); }
+  .logo span { display: block; -webkit-text-stroke: 0.11em var(--ink); paint-order: stroke fill; }
+  .logo .a { color: var(--cream); text-shadow: 0 0.03em 0 #b9142a, 0 0.055em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.13em 0 var(--ink); }
+  .logo .b { color: var(--gold); margin-left: 0.5em; text-shadow: 0 0.03em 0 #a35c00, 0 0.055em 0 #a35c00, 0 0.08em 0 #a35c00, 0 0.13em 0 var(--ink); }
+  .logo .hat { position: absolute; left: -0.16em; top: -0.3em; width: 0.8em; transform: rotate(-16deg); }
+  .logo .hat svg { position: static; display: block; width: 100%; }
+  .btn { display: inline-block; padding: 0.28em 0.9em 0.38em; border-radius: 0.5em; background: var(--red); color: var(--cream); border: 5px solid var(--ink); box-shadow: 0 7px 0 var(--ink), inset 0 -7px 0 #b9142a; font-size: 46px; }
+  .blue { background: #1f45b5; background-image: linear-gradient(#ffffff1c 2px, transparent 2px), linear-gradient(90deg, #ffffff1c 2px, transparent 2px), linear-gradient(#ffffff0e 1px, transparent 1px), linear-gradient(90deg, #ffffff0e 1px, transparent 1px); background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px; }
+</style>
+<div id="stage"></div>
+<script>
+  const WORK = '../../shots/film/work/';
+  const SITE = '../../public/site/';
+  const FPS = 30;
+  /** From explained.mjs: how many pictures each scene has, which era drawings exist. */
+  const CFG = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}');
+  const stage = document.getElementById('stage');
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const ease = (k) => ((k = cl(k)), k * k * (3 - 2 * k));
+  const ramp = (t, a, b) => ease((t - a) / (b - a));
+  /** Arrives with a bounce. */
+  const pop = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -9 * k) * Math.cos(k * 9.5));
+  const el = (cls, html = '', css = '', parent = stage) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; e.style.cssText = css; parent.append(e); return e; };
+  const HAT = '<svg viewBox="0 0 120 96"><g stroke="#0a1026" stroke-width="5" stroke-linejoin="round"><path d="M18 74C22 34 46 8 80 12c16 2 24 14 22 34L88 42c-2-8-8-10-12-6 8 12 12 26 12 40z" fill="#e0283d"/><rect x="8" y="68" width="90" height="22" rx="11" fill="#fff"/><circle cx="99" cy="52" r="12" fill="#fff"/></g><path d="M30 60c4-20 16-34 34-38" fill="none" stroke="#ff7a88" stroke-width="6" stroke-linecap="round"/></svg>';
+  const LOGO = `<div class="logo"><span class="a">Santa</span><span class="b">Mode</span><i class="hat">${HAT}</i></div>`;
+
+  // ------------------------------------------------------------ the cut: scene, from, to, second of the scene at `from`, speed
+  const CUT = [
+    ['x-ruin', 0, 3.85, 0.1], ['x-tired', 3.85, 7.45, 0.1], ['x-year', 7.45, 10.2, 0.05],
+    ['x-make', 10.2, 12.6, 0.1], ['x-carry', 12.6, 13.75, 0.2], ['x-choose', 13.75, 15.3, 0.1],
+    ['x-sleigh', 15.3, 22.35, 0], ['x-van', 22.35, 30.05, 0], ['x-raid', 30.05, 31.5, 0.2],
+    ['x-december', 31.5, 33.95, 0], ['x-honest', 33.95, 35.25, 0], ['x-liar', 35.25, 36.8, 0], ['x-judge', 36.8, 39.2, 0],
+    ['x-takeoff', 39.2, 41, 0], ['x-drop', 41, 42.95, 0], ['x-sunrise', 42.95, 44.5, 0.1], ['x-saucer', 44.5, 46.65, 0],
+    ['hero', 46.65, 51.02, 0.75, 3], ['x-end', 66.95, 72.3, 0],
+  ];
+  const COUNT = CFG.count ?? {};
+  const cache = new Map();
+  const picture = (src) => {
+    if (!cache.has(src)) {
+      const im = new Image();
+      im.src = src;
+      cache.set(src, im.decode().then(() => im, () => null));
+      if (cache.size > 90) cache.delete(cache.keys().next().value);
+    }
+    return cache.get(src);
+  };
+  const shot = el('shot');
+  const still = new Map();
+  const frameOf = (c, t) => `${WORK}${c[0]}/${String(Math.max(0, Math.min((COUNT[c[0]] ?? 9999) - 1, Math.round((c[3] + (t - c[1]) * (c[4] ?? 1)) * FPS)))).padStart(4, '0')}.jpg`;
+
+  /** The camera in the picture: x, y of the point to look at and how close. */
+  function push(t, keys) {
+    let i = 0;
+    while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
+    const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
+    const k = a === b ? 0 : ease((t - a[0]) / (b[0] - a[0]));
+    const z = lerp(a[3], b[3], k);
+    const x = cl(lerp(a[1], b[1], k) - 640 / z, 0, 1280 - 1280 / z);
+    const y = cl(lerp(a[2], b[2], k) - 360 / z, 0, 720 - 720 / z);
+    return { z, x, y };
+  }
+  const ZOOM = {
+    'x-honest': [[33.95, 640, 360, 1], [35.3, 640, 360, 1.05]],
+    'x-liar': [[35.25, 640, 360, 1], [36.9, 640, 360, 1.05]],
+    'x-judge': [[36.8, 640, 360, 1], [39.2, 640, 360, 1.04]],
+  };
+
+  // ------------------------------------------------------------ things that lie on top
+  const items = [];
+  const show = (e, a, b, fn) => items.push({ e, a, b, fn });
+  /** A big word that pops in on its second and leaves at `b`. */
+  function word(text, a, b, x, y, size, { color, rot = -3, center = false } = {}) {
+    const e = el('word', text, `left:${x}px;top:${y}px;font-size:${size}px;${color ? `color:${color};` : ''}`);
+    show(e, a, b, (t) => {
+      const k = pop((t - a) / 0.42);
+      const out = ramp(t, b - 0.14, b);
+      e.style.transform = `${center ? 'translateX(-50%) ' : ''}rotate(${rot}deg) scale(${Math.max(0.01, k * (1 - 0.25 * out))})`;
+      e.style.opacity = 1 - out;
+    });
+    return e;
+  }
+  function stamp(text, a, b, x, y, size, rot = -9, color) {
+    const e = el('stamp', text, `left:${x}px;top:${y}px;font-size:${size}px;${color ? `color:${color};border-color:${color};` : ''}`);
+    show(e, a - 0.1, b, (t) => {
+      const k = cl((t - a + 0.1) / 0.1);
+      const back = t > a ? Math.exp(-(t - a) * 16) * 0.05 : 0;
+      e.style.transform = `translate(-50%,-50%) rotate(${rot}deg) scale(${lerp(1.4, 1, k) - back})`;
+      e.style.opacity = k * (1 - ramp(t, b - 0.12, b));
+    });
+  }
+  /** A thick arrow that keeps nudging. */
+  function arrow(x, y, deg, a, b, s = 1, color = '#ffc53d') {
+    const e = el('', `<svg width="120" height="90" viewBox="0 0 120 90"><path d="M8 30h54V8l50 37-50 37V60H8z" fill="${color}" stroke="#0a1026" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/></svg>`, `position:absolute;left:${x}px;top:${y}px;width:0;height:0`);
+    e.firstChild.style.cssText = 'left:-112px;top:-45px';
+    show(e, a, b, (t) => { e.style.transform = `rotate(${deg}deg) translateX(${Math.sin((t - a) * 11) * 9}px) scale(${Math.max(0.01, s * pop((t - a) / 0.4) * (1 - ramp(t, b - 0.12, b)))})`; });
+  }
+  function ring(x, y, w, h, a, b, color) {
+    const e = el('', '', `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:9px solid ${color};border-radius:${h / 2}px;box-shadow:0 0 0 5px #0a1026,inset 0 0 0 5px #0a1026`);
+    show(e, a, b, (t) => { e.style.transform = `scale(${lerp(1.7, 1, pop((t - a) / 0.35)) + Math.sin((t - a) * 9) * 0.012})`; e.style.opacity = cl((t - a) / 0.1) * (1 - ramp(t, b - 0.12, b)); });
+  }
+
+  // 0 - 7.5   he lost it all
+  word('Santa', 0.32, 1.9, 900, 208, 84, { color: '#ffc53d', rot: -4 });
+  arrow(812, 352, 146, 0.5, 1.9, 0.9);
+  stamp('No workshop', 2.72, 3.85, 640, 210, 104, -7);
+  stamp('No elves', 4.51, 6.1, 960, 250, 104, 6);
+  // 7.5 - 10   one year
+  word('One year', 8.5, 10.2, 640, 46, 118, { color: '#ffc53d', center: true, rot: -2 });
+  const year = el('', '', 'position:absolute;left:0;top:528px;width:1280px;height:80px;text-align:center');
+  const months = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').map((m) => { const e = el('chip', m, 'position:relative;display:inline-block;margin:0 5px;padding:.2em .42em .28em', year); return e; });
+  show(year, 7.55, 10.2, (t) => {
+    const n = lerp(0, 12, cl((t - 7.75) / 2.1));
+    year.style.transform = `translateY(${(1 - ramp(t, 7.55, 7.8)) * 200}px)`;
+    months.forEach((e, i) => { const on = n > i; e.style.background = on ? (i === 11 ? '#e0283d' : '#ffc53d') : '#0a1026'; e.style.color = on ? (i === 11 ? '#fff6e6' : '#0a1026') : '#8d97bd'; e.style.borderColor = on ? '#0a1026' : '#46507a'; e.style.transform = `translateY(${on ? -8 * Math.exp(-(n - i) * 1.2) * 2 : 0}px)`; });
+  });
+  // 10 - 15   make, carry, choose
+  word('Elves make', 10.72, 12.55, 70, 60, 92, { rot: -3 });
+  word('Santa carries', 12.75, 13.72, 70, 60, 92, { rot: -3 });
+  word('You choose', 14.3, 15.28, 640, 40, 96, { color: '#ffc53d', center: true, rot: -2 });
+  arrow(300, 560, 200, 14.4, 15.28, 1.2, '#e0283d');
+  arrow(980, 560, -20, 14.4, 15.28, 1.2, '#35c46a');
+  // 15 - 22   the sleigh
+  word('For good people', 16.9, 18.4, 770, 34, 84, { center: true, rot: -2 });
+  word('Spirit', 19.2, 20.4, 440, 44, 116, { color: '#7df4ff', rot: -3 });
+  word('Magic for the big night', 20.9, 22.3, 760, 34, 74, { center: true, color: '#7df4ff', rot: -2 });
+  // 22 - 31   the van
+  word('For other people', 24.5, 26.05, 800, 34, 84, { center: true, rot: -2 });
+  word('Cash', 26.62, 27.75, 440, 30, 126, { color: '#ffc53d', rot: -4 });
+  word('Heat', 28.1, 29.45, 450, 60, 136, { color: '#ff6a3d', rot: -3 });
+  word('Too much!', 29.45, 30.05, 450, 74, 116, { color: '#ff4a3d', rot: 3 });
+  stamp('Arrested', 30.8, 31.5, 840, 190, 128, -7);
+  // 31.5 - 39   December. The letters fly in
+  word('December', 32.05, 33.9, 640, 50, 122, { center: true, rot: -2 });
+  const MAIL = '<svg width="92" height="66" viewBox="0 0 92 66"><rect x="4" y="4" width="84" height="58" rx="7" fill="#fff6e6" stroke="#0a1026" stroke-width="6"/><path d="M7 9l39 29L85 9" fill="none" stroke="#0a1026" stroke-width="6" stroke-linejoin="round"/><circle cx="46" cy="40" r="10" fill="#e0283d" stroke="#0a1026" stroke-width="4"/></svg>';
+  for (let i = 0; i < 26; i++) {
+    const r = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+    const a = 31.6 + i * 0.075;
+    const from = [r(1) < 0.5 ? -80 : 1360, r(2) * 460 - 60];
+    const e = el('', MAIL, 'position:absolute;left:0;top:0;width:92px;height:66px');
+    // into the post office
+    show(e, a, a + 0.95, (t) => {
+      const k = cl((t - a) / 0.95), q = k * k * 0.5 + k * 0.5;
+      e.style.transform = `translate(${lerp(from[0], 560 + r(4) * 110, q)}px,${lerp(from[1], 430 + r(5) * 40, q) - Math.sin(k * Math.PI) * (120 + r(3) * 120)}px) rotate(${(r(6) - 0.5) * 80 * (1 - k)}deg) scale(${lerp(1.25, 0.3, q)})`;
+    });
+  }
+  // 39 - 46.6   the Night
+  word('One night', 40.2, 41, 640, 120, 116, { center: true, rot: -2 });
+  word('One city', 41.02, 42.0, 640, 500, 116, { center: true, rot: -2 });
+  word('Before sunrise', 43.1, 44.5, 640, 520, 92, { center: true, color: '#ffc53d', rot: -2 });
+  word('Easy.', 45.45, 46.65, 90, 490, 110, { rot: -4 });
+  // 46.6 - 51   the idea
+  word('Not finished', 47.95, 49.35, 90, 90, 96, { rot: -3 });
+  word('It builds', 49.55, 51.02, 84, 90, 150, { rot: -3 });
+  word('itself', 50.12, 51.02, 120, 225, 176, { color: '#ffc53d', rot: -3 });
+
+  // 51 - 55.2   the same place on three days
+  const crew = el('layer', '', 'background:#0a1026');
+  const frame = el('', '', 'position:absolute;left:170px;top:134px;width:940px;height:529px;border:7px solid #fff6e6;border-radius:18px;overflow:hidden;box-shadow:0 0 0 6px #0a1026,0 18px 60px #0008', crew);
+  const pic = (src, css = '') => { const e = document.createElement('img'); e.src = src; e.style.cssText = `position:absolute;left:0;top:0;width:926px;height:515px;object-fit:cover;${css}`; return e; };
+  const olds = [pic(SITE + 'then-1.webp'), pic(SITE + 'then-2.webp'), pic(SITE + 'now.webp')];
+  frame.append(...olds);
+  const edge = el('', '', 'position:absolute;top:0;width:10px;height:515px;background:#ffc53d;box-shadow:0 0 0 3px #0a1026,0 0 40px 12px #ffc53d88', frame);
+  const DAY = ['20 Dec', '21 Dec', '22 Dec'].map((d, i) => el('chip', d, 'left:200px;top:164px;font-size:34px;' + (i === 2 ? 'background:#e0283d' : ''), crew));
+  const WIPE = [[52.25, 52.95], [53.45, 54.15]];
+  show(crew, 51.02, 55.2, (t) => {
+    crew.style.background = '#13205a';
+    frame.style.transform = `scale(${lerp(0.94, 1, pop((t - 51.02) / 0.5)) + (t - 51) * 0.006})`;
+    const w = WIPE.map(([a, b]) => ramp(t, a, b));
+    olds[1].style.clipPath = `inset(0 ${100 - w[0] * 100}% 0 0)`;
+    olds[2].style.clipPath = `inset(0 ${100 - w[1] * 100}% 0 0)`;
+    const live = w.findIndex((k) => k > 0 && k < 1);
+    edge.style.display = live < 0 ? 'none' : 'block';
+    if (live >= 0) edge.style.left = w[live] * 926 - 5 + 'px';
+    const day = w[1] > 0.3 ? 2 : w[0] > 0.3 ? 1 : 0;
+    DAY.forEach((e, i) => (e.style.display = i === day ? 'block' : 'none'));
+  });
+  word('An AI crew', 51.4, 52.3, 640, 16, 84, { center: true, color: '#ffc53d', rot: -2 });
+  word('writes it', 52.3, 53.3, 640, 16, 84, { center: true, rot: -2 });
+  word('models it', 53.3, 54.4, 640, 16, 84, { center: true, rot: -2 });
+  word('tests it', 54.4, 55.2, 640, 16, 84, { center: true, rot: -2 });
+  const TICK = '<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="#35c46a" stroke="#0a1026" stroke-width="9"/><path d="M42 78l24 24 44-50" fill="none" stroke="#0a1026" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 78l24 24 44-50" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const tick = el('', TICK, 'position:absolute;left:980px;top:440px;width:150px;height:150px');
+  show(tick, 54.6, 55.2, (t) => (tick.style.transform = `scale(${pop((t - 54.6) / 0.4)}) rotate(-6deg)`));
+
+  // 55.2 - 61.3   where the work is paid from
+  const flow = el('layer', '', 'background:radial-gradient(900px 620px at 50% 40%,#2a3f9c,#101a4a)');
+  const COIN = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#ffc53d" stroke="#0a1026" stroke-width="5"/><circle cx="30" cy="30" r="17" fill="none" stroke="#c98500" stroke-width="4"/><path d="M30 20v20M23 30h14" stroke="#a35c00" stroke-width="0"/></svg>`;
+  const CHART = '<svg style="left:22px;top:24px" width="172" height="150" viewBox="0 0 172 150"><g stroke="#0a1026" stroke-width="5" stroke-linejoin="round"><path d="M20 98v36M56 62v46M92 74v40M128 22v60" /><rect x="10" y="106" width="20" height="20" fill="#35c46a"/><rect x="46" y="70" width="20" height="30" fill="#35c46a"/><rect x="82" y="80" width="20" height="26" fill="#e0283d"/><rect x="118" y="32" width="20" height="40" fill="#35c46a"/></g></svg>';
+  const ELF = (x, c, d) => `<g transform="translate(${x} 0)"><path d="M10 66C12 34 26 14 44 8c-2 14 8 36 16 58z" fill="${c}" stroke="#0a1026" stroke-width="5" stroke-linejoin="round"/><circle cx="44" cy="8" r="6" fill="#ffc53d" stroke="#0a1026" stroke-width="4"/><rect x="8" y="58" width="54" height="50" rx="18" fill="#dfe9f5" stroke="#0a1026" stroke-width="5"/><rect x="16" y="72" width="38" height="18" rx="9" fill="#0a1026"/><circle cx="27" cy="81" r="4.5" fill="#7df4ff"/><circle cx="43" cy="81" r="4.5" fill="#7df4ff"/><path d="M12 108h46l6 30H6z" fill="${d}" stroke="#0a1026" stroke-width="5" stroke-linejoin="round"/></g>`;
+  const BOTS = `<svg style="left:16px;top:24px" width="184" height="150" viewBox="0 0 184 150">${ELF(-2, '#35a45a', '#2c8a4a')}${ELF(112, '#7a4fd0', '#5e38ab')}${ELF(55, '#e0283d', '#b9142a')}</svg>`;
+  const CARDS = [
+    ['Trading fees', 55.4, 70, CHART], ['Build fund', 56.9, 372, ''], ['AI crew', 57.3, 674, BOTS], ['The game', 57.75, 976, ''],
+  ].map(([name, a, x, art]) => ({ a, x, e: el('card', art + `<b>${name}</b>`, `left:${x}px;top:290px;width:234px;height:210px`, flow) }));
+  const jar = el('', '<svg style="left:27px;top:16px" width="168" height="172" viewBox="0 0 168 172"><defs><clipPath id="jar"><path d="M22 40h124q14 14 14 34v66q0 24-24 24H32q-24 0-24-24V74q0-20 14-34z"/></clipPath></defs><path d="M22 40h124q14 14 14 34v66q0 24-24 24H32q-24 0-24-24V74q0-20 14-34z" fill="#cfe4ff"/><g clip-path="url(#jar)"><rect id="level" x="0" y="100" width="168" height="90" fill="#ffc53d"/></g><path d="M22 40h124q14 14 14 34v66q0 24-24 24H32q-24 0-24-24V74q0-20 14-34z" fill="none" stroke="#0a1026" stroke-width="7"/><rect x="18" y="14" width="132" height="26" rx="9" fill="#e0283d" stroke="#0a1026" stroke-width="7"/></svg>', '', CARDS[1].e);
+  const screen = el('', '', 'position:absolute;left:12px;top:12px;width:198px;height:174px;border-radius:12px;overflow:hidden;background:#13205a', CARDS[3].e);
+  const live = document.createElement('img');
+  live.style.cssText = 'position:absolute;height:174px;width:309px;left:-78px;top:0';
+  screen.append(live);
+  const LINKS = [[1, 304], [2, 606], [3, 908]].map(([i, x]) => ({ a: CARDS[i].a, x, e: el('', '<svg width="68" height="60" viewBox="0 0 68 60" style="left:0;top:0"><path d="M4 20h30V4l30 26-30 26V40H4z" fill="#fff6e6" stroke="#0a1026" stroke-width="7" stroke-linejoin="round"/></svg>', `position:absolute;left:${x}px;top:366px;width:68px;height:60px`, flow) }));
+  const coins = Array.from({ length: 46 }, (_, i) => el('', COIN(44), 'position:absolute;left:0;top:0;width:44px;height:44px', flow));
+  const more = el('word', 'More comes in,', 'left:640px;top:84px;font-size:92px', flow);
+  const more2 = el('word', 'more gets built', 'left:640px;top:84px;font-size:92px;color:#ffc53d', flow);
+  const pays = el('word', 'Fees pay for the work', 'left:640px;top:84px;font-size:92px', flow);
+  show(flow, 55.2, 61.55, (t) => {
+    CARDS.forEach((c, i) => { const k = pop((t - c.a) / 0.45); c.e.style.transform = `scale(${Math.max(0.01, k) * (i === 3 ? lerp(1, 1.12, ramp(t, 60, 60.5)) : 1)})`; c.e.style.opacity = t > c.a ? 1 : 0; });
+    LINKS.forEach((l) => { l.e.style.transform = `translateX(${Math.sin(t * 9 + l.x) * 4}px) scale(${Math.max(0.01, pop((t - l.a - 0.1) / 0.4))})`; });
+    [[pays, 56.3, 58.2], [more, 58.35, 59.95], [more2, 59.95, 61.6]].forEach(([e, a, b]) => { e.style.display = t >= a && t < b ? 'block' : 'none'; e.style.transform = `translateX(-50%) rotate(-2deg) scale(${Math.max(0.01, pop((t - a) / 0.4))})`; });
+    // coins walk from card to card, thicker once "more comes in"
+    const from = 57.1;
+    coins.forEach((e, i) => {
+      const rush = i >= 14;
+      const a = rush ? 58.35 + ((i - 14) % 32) * 0.085 : from + i * 0.2;
+      const k = (t - a) / 0.95;
+      e.style.display = k > 0 && k < 1 ? 'block' : 'none';
+      const wob = Math.sin(i * 5.1) * (rush ? 34 : 8);
+      e.style.transform = `translate(${lerp(165, 465, k)}px,${335 + wob * Math.sin(k * Math.PI) - Math.sin(k * Math.PI) * (rush ? 115 : 100)}px) scale(${1 - Math.abs(k - 0.5) * 0.35})`;
+    });
+    const y = lerp(150, 62, cl((t - 58) / 2.4)) - ramp(t, 57.2, 58) * 18;
+    flow.querySelector('#level').setAttribute('y', y);
+    // the crew hammers
+    CARDS[2].e.querySelectorAll('g[transform]').forEach((g, i) => g.setAttribute('transform', `translate(${[-2, 112, 55][i]} ${t > 57.6 ? -Math.abs(Math.sin(t * 9 + i * 1.1)) * 7 : 0})`));
+  });
+
+  // 61.3 - 66.95   what comes next, still on paper
+  const plan = el('layer blue');
+  const tag = el('chip', 'Plans. Not built yet.', 'left:64px;top:560px;background:#1f45b5;border-color:#dbe9ff;color:#dbe9ff;font-family:Segoe UI,system-ui;font-weight:700;font-size:26px', plan);
+  const ERAS = [[2, 'New enemies', 61.25, 62.3], [3, 'New cities', 62.3, 63.35], [4, 'Other Santas', 63.35, 64.65], [6, 'The Moon', 64.65, 66.95]].map(([n, name, a, b], i) => {
+    const e = el('', '', 'position:absolute;inset:0', plan);
+    const im = document.createElement('img');
+    const ok = (CFG.eras ?? {})[n];
+    im.style.cssText = `position:absolute;left:548px;top:10px;width:700px;height:700px;object-fit:contain`;
+    if (ok) { im.src = `${SITE}era-${n}-blue.webp`; e.append(im); }
+    else el('', '<svg style="left:640px;top:110px" width="500" height="500" viewBox="0 0 500 500"><g fill="none" stroke="#dbe9ff" stroke-width="5"><circle cx="250" cy="250" r="230" stroke-dasharray="22 16"/><path d="M250 20v460M20 250h460" stroke-dasharray="6 14"/></g></svg>', 'position:absolute;inset:0', e);
+    const l = el('word', name.replace(' ', '<br>'), `left:60px;top:${230}px;font-size:118px;-webkit-text-stroke-width:.13em`, e);
+    return { e, im, l, a, b, i };
+  });
+  show(plan, 61.25, 66.95, (t) => {
+    plan.style.clipPath = `inset(0 0 ${100 - ramp(t, 61.25, 61.5) * 100}% 0)`;
+    plan.style.backgroundPosition = `${-(t - 61) * 14}px 0`;
+    for (const s of ERAS) {
+      const on = t >= s.a - 0.02 && t < s.b;
+      s.e.style.display = on ? 'block' : 'none';
+      if (!on) continue;
+      const k = pop((t - s.a) / 0.5);
+      s.im.style.clipPath = `inset(0 0 ${100 - ramp(t, s.a - 0.06, s.a + 0.3) * 100}% 0)`;
+      s.im.style.transform = `translateY(${(t - s.a) * -7}px) scale(${1 + (t - s.a) * 0.02})`;
+      s.l.style.transformOrigin = '0 50%';
+      s.l.style.transform = `rotate(-3deg) scale(${Math.max(0.01, k)})`;
+    }
+  });
+
+  // 67 - 72.3   the question, and the door
+  word('Naughty,', 68.0, 70.15, 60, 190, 116, { color: '#ff4a5c', rot: -4 });
+  word('or nice?', 68.88, 70.15, 100, 310, 116, { color: '#4be07f', rot: -4 });
+  const end = el('layer', '', 'background:#0a1026');
+  const back = document.createElement('img');
+  back.src = `${WORK}hero/${String(414).padStart(4, '0')}.jpg`;
+  back.style.cssText = 'position:absolute;inset:-20px;width:1320px;height:760px;object-fit:cover;filter:blur(5px) brightness(.62) saturate(1.1)';
+  end.append(back);
+  const logo = el('', LOGO, 'position:absolute;left:0;right:0;top:120px;text-align:center;font-size:170px', end);
+  const line = el('word', 'The Santa game that builds itself', 'left:640px;top:462px;font-size:50px;text-transform:none;letter-spacing:-.01em', end);
+  const btn = el('', '<span class="btn">Play now</span>', 'position:absolute;left:0;right:0;top:556px;text-align:center', end);
+  show(end, 70.15, 99, (t) => {
+    end.style.opacity = ramp(t, 70.15, 70.35);
+    back.style.transform = `scale(${1 + (t - 70) * 0.015})`;
+    logo.style.transform = `scale(${pop((t - 70.2) / 0.5)})`;
+    line.style.transform = `translateX(-50%) scale(${Math.max(0.01, pop((t - 70.5) / 0.4))})`;
+    btn.style.transform = `scale(${pop((t - 70.8) / 0.4) * (1 + Math.sin((t - 70.8) * 6) * 0.015)})`;
+  });
+
+  // ------------------------------------------------------------ one moment
+  let shown = null;
+  window.__frame = async (t) => {
+    const c = CUT.find((c) => t >= c[1] - 1e-4 && t < c[2] - 1e-4);
+    if (c) {
+      const im = await picture(frameOf(c, t));
+      if (!im) throw new Error('missing picture ' + frameOf(c, t));
+      if (shown !== im) { shot.replaceChildren(im); shown = im; }
+      const { z, x, y } = push(t, ZOOM[c[0]] ?? [[0, 640, 360, 1]]);
+      // each cut lands with a small push
+      const hit = 1 + 0.035 * Math.exp(-(t - c[1]) * 9) * (c[1] > 0 ? 1 : 0);
+      im.style.transform = `translate(${640 * (1 - hit)}px,${360 * (1 - hit)}px) scale(${z * hit}) translate(${-x}px,${-y}px)`;
+    }
+    if (t >= 57.5 && t < 61.4) {
+      const n = Math.round(cl((t - 57.75) / 3.4) * 380) + 20;
+      const im = await picture(`${WORK}hero/${String(n).padStart(4, '0')}.jpg`);
+      if (im) { live.src = im.src; await live.decode().catch(() => {}); }
+    }
+    for (const i of items) {
+      const on = t >= i.a - 1e-4 && t < i.b - 1e-4;
+      i.e.style.display = on ? (i.e.dataset.d ??= '') : 'none';
+      if (on) i.fn(t);
+    }
+    // from and to black
+    stage.style.opacity = 1;
+    await Promise.all([...document.images].filter((x) => x.offsetParent && !x.complete).map((x) => x.decode().catch(() => {})));
+  };
+  document.fonts.ready.then(() => (window.__ready = true));
+</script>

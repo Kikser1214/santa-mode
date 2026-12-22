@@ -1,0 +1,315 @@
+{
+ "file": "city_rows",
+ "prefabs": [
+  {
+   "name": "townhouse_a",
+   "kind": "house",
+   "style": "townhouse",
+   "footprint": [
+    7.4,
+    11.4
+   ],
+   "lot": [
+    -4.15,
+    -6.1,
+    4.15,
+    7.05
+   ],
+   "height": 15.8,
+   "peak": 15.8,
+   "chimneys": [
+    [
+     1.6,
+     15.3,
+     -2.6
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1324,
+    142
+   ]
+  },
+  {
+   "name": "townhouse_b",
+   "kind": "house",
+   "style": "townhouse",
+   "footprint": [
+    7.6,
+    11.6
+   ],
+   "lot": [
+    -4.25,
+    -6.25,
+    4.26,
+    7.15
+   ],
+   "height": 15.67,
+   "peak": 15.67,
+   "chimneys": [
+    [
+     -1.4,
+     15.5,
+     -1.8
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1347,
+    218
+   ]
+  },
+  {
+   "name": "townhouse_c",
+   "kind": "house",
+   "style": "townhouse",
+   "footprint": [
+    7.4,
+    11.6
+   ],
+   "lot": [
+    -4.25,
+    -5.88,
+    4.16,
+    7.15
+   ],
+   "height": 15.31,
+   "peak": 15.31,
+   "chimneys": [
+    [
+     -1.7,
+     15.1,
+     -1.4
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1370,
+    222
+   ]
+  },
+  {
+   "name": "townhouse_d",
+   "kind": "house",
+   "style": "townhouse",
+   "footprint": [
+    7.6,
+    11.8
+   ],
+   "lot": [
+    -3.8,
+    -5.98,
+    3.8,
+    7.25
+   ],
+   "height": 15.52,
+   "peak": 15.52,
+   "chimneys": [
+    [
+     -1.9,
+     14.2,
+     -2.8
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    2124,
+    140
+   ]
+  },
+  {
+   "name": "trailer_a",
+   "kind": "house",
+   "style": "trailer",
+   "footprint": [
+    12.6,
+    4.6
+   ],
+   "lot": [
+    -7.08,
+    -4.47,
+    6.76,
+    6.09
+   ],
+   "height": 5.85,
+   "peak": 5.85,
+   "chimneys": [
+    [
+     3.4,
+     5.72,
+     -0.6
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1904,
+    168
+   ]
+  },
+  {
+   "name": "trailer_b",
+   "kind": "house",
+   "style": "trailer",
+   "footprint": [
+    11.4,
+    4.8
+   ],
+   "lot": [
+    -5.86,
+    -2.18,
+    5.67,
+    6.32
+   ],
+   "height": 6.6,
+   "peak": 6.6,
+   "chimneys": [
+    [
+     3.2,
+     5.62,
+     -0.7
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    2418,
+    238
+   ],
+   "vents": [
+    [
+     3.6,
+     1.6,
+     5.2,
+     1.2,
+     1.0,
+     0.7
+    ]
+   ]
+  },
+  {
+   "name": "shop_bar",
+   "kind": "house",
+   "style": "bar",
+   "footprint": [
+    10.6,
+    10.6
+   ],
+   "lot": [
+    -5.46,
+    -5.47,
+    7.0,
+    7.0
+   ],
+   "height": 12.0,
+   "peak": 12.0,
+   "chimneys": [
+    [
+     3.5,
+     10.3,
+     -3.5
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1510,
+    166
+   ]
+  },
+  {
+   "name": "shop_pawn",
+   "kind": "house",
+   "style": "pawn",
+   "footprint": [
+    10.6,
+    10.6
+   ],
+   "lot": [
+    -5.49,
+    -5.44,
+    7.0,
+    7.0
+   ],
+   "height": 14.01,
+   "peak": 14.01,
+   "chimneys": [
+    [
+     3.5,
+     10.3,
+     -3.5
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1567,
+    200
+   ]
+  },
+  {
+   "name": "shop_bagels",
+   "kind": "house",
+   "style": "bagels",
+   "footprint": [
+    10.6,
+    10.6
+   ],
+   "lot": [
+    -5.47,
+    -5.46,
+    7.0,
+    7.0
+   ],
+   "height": 12.08,
+   "peak": 12.08,
+   "chimneys": [
+    [
+     3.5,
+     10.3,
+     -3.5
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1768,
+    206
+   ],
+   "vents": [
+    [
+     -0.4,
+     7.6,
+     -4.0,
+     1.4,
+     1.2,
+     0.3
+    ]
+   ]
+  },
+  {
+   "name": "shop_rugs",
+   "kind": "house",
+   "style": "rugs",
+   "footprint": [
+    10.6,
+    10.6
+   ],
+   "lot": [
+    -5.46,
+    -5.48,
+    8.7,
+    7.0
+   ],
+   "height": 10.54,
+   "peak": 10.54,
+   "chimneys": [
+    [
+     3.5,
+     10.3,
+     -3.5
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    1697,
+    148
+   ]
+  }
+ ]
+}

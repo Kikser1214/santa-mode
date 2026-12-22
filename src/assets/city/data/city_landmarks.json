@@ -1,0 +1,243 @@
+{
+ "file": "city_landmarks",
+ "prefabs": [
+  {
+   "name": "landmark_temple",
+   "kind": "landmark",
+   "style": "temple",
+   "footprint": [
+    30,
+    22
+   ],
+   "lot": [
+    -18.4,
+    -13.1,
+    18.4,
+    20.07
+   ],
+   "height": 14.4,
+   "peak": 29.6,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    4688,
+    840
+   ]
+  },
+  {
+   "name": "landmark_harbour",
+   "kind": "landmark",
+   "style": "harbour",
+   "footprint": [
+    24,
+    10
+   ],
+   "lot": [
+    -20.0,
+    -14.0,
+    20.0,
+    15.72
+   ],
+   "height": 11.0,
+   "peak": 14.83,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    2045,
+    640
+   ],
+   "vents": [
+    [
+     -10.18,
+     14.0,
+     -1.49,
+     1.8,
+     1.2,
+     0.2
+    ]
+   ],
+   "moving": [
+    {
+     "node": "landmark_harbour_beam",
+     "axis": "y",
+     "speed": 0.55,
+     "pivot": [
+      16.2,
+      19.8,
+      11.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landmark_fair",
+   "kind": "landmark",
+   "style": "fair",
+   "footprint": [
+    12,
+    5
+   ],
+   "lot": [
+    -19.5,
+    -16.0,
+    19.5,
+    16.05
+   ],
+   "height": 16.0,
+   "peak": 16.0,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    6881,
+    836
+   ],
+   "vents": [
+    [
+     -16.32,
+     3.6,
+     -5.34,
+     1.0,
+     0.8,
+     0.3
+    ],
+    [
+     -13.37,
+     3.6,
+     -12.25,
+     1.0,
+     0.8,
+     0.3
+    ],
+    [
+     15.54,
+     3.6,
+     -11.24,
+     1.0,
+     0.8,
+     0.3
+    ],
+    [
+     17.52,
+     3.6,
+     -2.66,
+     1.0,
+     0.8,
+     0.3
+    ]
+   ],
+   "moving": [
+    {
+     "node": "landmark_fair_wheel",
+     "axis": "z",
+     "speed": 0.16,
+     "pivot": [
+      0,
+      16.0,
+      -6.0
+     ]
+    },
+    {
+     "node": "landmark_fair_carousel",
+     "axis": "y",
+     "speed": 0.5,
+     "pivot": [
+      -12.6,
+      0,
+      7.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landmark_station",
+   "kind": "landmark",
+   "style": "station",
+   "footprint": [
+    38,
+    13
+   ],
+   "lot": [
+    -22.6,
+    -17.05,
+    22.86,
+    13.7
+   ],
+   "height": 14.0,
+   "peak": 28.0,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    3634,
+    552
+   ],
+   "vents": [
+    [
+     21.2,
+     3.6,
+     -6.4,
+     1.8,
+     1.6,
+     0.2
+    ]
+   ]
+  },
+  {
+   "name": "landmark_comingsoon",
+   "kind": "landmark",
+   "style": "comingsoon",
+   "footprint": [
+    18,
+    14
+   ],
+   "lot": [
+    -17.0,
+    -15.0,
+    17.0,
+    15.0
+   ],
+   "height": 9.0,
+   "peak": 10.3,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    3744,
+    562
+   ],
+   "moving": [
+    {
+     "node": "landmark_comingsoon_jib",
+     "axis": "y",
+     "speed": 0.07,
+     "pivot": [
+      -11.6,
+      0,
+      -6.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landmark_church",
+   "kind": "landmark",
+   "style": "church",
+   "footprint": [
+    13,
+    26
+   ],
+   "lot": [
+    -13.8,
+    -14.0,
+    13.8,
+    16.08
+   ],
+   "height": 14.6,
+   "peak": 39.6,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    2821,
+    644
+   ]
+  }
+ ]
+}

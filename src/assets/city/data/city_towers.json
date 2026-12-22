@@ -1,0 +1,199 @@
+{
+ "file": "city_towers",
+ "prefabs": [
+  {
+   "name": "tower_exchange",
+   "kind": "tower",
+   "style": "exchange",
+   "footprint": [
+    24,
+    22
+   ],
+   "lot": [
+    -12.21,
+    -11.21,
+    12.21,
+    13.8
+   ],
+   "height": 62.4,
+   "peak": 80.5,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    2192,
+    290
+   ]
+  },
+  {
+   "name": "tower_apartment",
+   "kind": "tower",
+   "style": "apartment",
+   "footprint": [
+    18,
+    14
+   ],
+   "lot": [
+    -9.25,
+    -7.25,
+    9.31,
+    6.99
+   ],
+   "height": 37.2,
+   "peak": 44.99,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    3557,
+    248
+   ]
+  },
+  {
+   "name": "tower_office",
+   "kind": "tower",
+   "style": "office",
+   "footprint": [
+    26.0,
+    14.0
+   ],
+   "lot": [
+    -13.38,
+    -7.45,
+    13.38,
+    9.6
+   ],
+   "height": 48.2,
+   "peak": 57.84,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    1837,
+    330
+   ]
+  },
+  {
+   "name": "tower_construction",
+   "kind": "tower",
+   "style": "construction",
+   "footprint": [
+    24,
+    24
+   ],
+   "lot": [
+    -13.47,
+    -13.47,
+    11.87,
+    11.95
+   ],
+   "height": 43.6,
+   "peak": 68.15,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    3929,
+    472
+   ]
+  },
+  {
+   "name": "tower_deco",
+   "kind": "tower",
+   "style": "deco",
+   "footprint": [
+    24,
+    24
+   ],
+   "lot": [
+    -12.2,
+    -12.2,
+    12.2,
+    12.48
+   ],
+   "height": 46.4,
+   "peak": 83.75,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    2074,
+    490
+   ]
+  },
+  {
+   "name": "tower_casino",
+   "kind": "tower",
+   "style": "casino",
+   "footprint": [
+    26.0,
+    20.0
+   ],
+   "lot": [
+    -13.42,
+    -10.42,
+    13.44,
+    19.0
+   ],
+   "height": 44.5,
+   "peak": 58.01,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    4075,
+    486
+   ]
+  },
+  {
+   "name": "tower_garden",
+   "kind": "tower",
+   "style": "garden",
+   "footprint": [
+    24,
+    20
+   ],
+   "lot": [
+    -12.57,
+    -10.35,
+    12.96,
+    10.98
+   ],
+   "height": 45.4,
+   "peak": 51.91,
+   "chimneys": [],
+   "flatRoof": false,
+   "tris": [
+    4833,
+    1028
+   ],
+   "vents": [
+    [
+     -4.0,
+     45.7,
+     -0.6,
+     2.43,
+     1.6,
+     0.0
+    ]
+   ]
+  },
+  {
+   "name": "tower_media",
+   "kind": "tower",
+   "style": "media",
+   "footprint": [
+    22.0,
+    16.0
+   ],
+   "lot": [
+    -12.25,
+    -9.25,
+    12.25,
+    9.25
+   ],
+   "height": 46.4,
+   "peak": 54.47,
+   "chimneys": [],
+   "flatRoof": true,
+   "tris": [
+    4423,
+    466
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- The link preview: card.mjs takes one picture of this page. -->
+<meta charset="utf-8" />
+<style>
+  :root { --ink: #0a1026; --cream: #fff6e6; --gold: #ffc53d; --chunk: 'Segoe UI Black', 'Arial Black', 'Arial Rounded MT Bold', system-ui, sans-serif; }
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: url(../../shots/film/work/card-town.jpg) center / cover; font-family: var(--chunk); font-weight: 900; }
+  body::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0a1026e0 0%, #0a1026b8 34%, #0a102600 64%); }
+  .logo { position: absolute; left: 70px; top: 84px; font-size: 158px; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.045em; transform: rotate(-3deg); }
+  .logo span { display: block; -webkit-text-stroke: 0.11em var(--ink); paint-order: stroke fill; }
+  .a { color: var(--cream); text-shadow: 0 0.03em 0 #b9142a, 0 0.055em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.13em 0 var(--ink); }
+  .b { color: var(--gold); margin-left: 0.5em; text-shadow: 0 0.03em 0 #a35c00, 0 0.055em 0 #a35c00, 0 0.08em 0 #a35c00, 0 0.13em 0 var(--ink); }
+  .hat { position: absolute; left: -0.16em; top: -0.3em; width: 0.8em; transform: rotate(-16deg); }
+  .hat svg { display: block; width: 100%; }
+  p { position: absolute; left: 70px; top: 404px; font-size: 62px; line-height: 1.02; letter-spacing: -0.02em; color: var(--cream); -webkit-text-stroke: 0.14em var(--ink); paint-order: stroke fill; }
+  p b { color: var(--gold); }
+</style>
+<div class="logo"><span class="a">Santa</span><span class="b">Mode</span><i class="hat"><svg viewBox="0 0 120 96"><g stroke="#0a1026" stroke-width="5" stroke-linejoin="round"><path d="M18 74C22 34 46 8 80 12c16 2 24 14 22 34L88 42c-2-8-8-10-12-6 8 12 12 26 12 40z" fill="#e0283d"/><rect x="8" y="68" width="90" height="22" rx="11" fill="#fff"/><circle cx="99" cy="52" r="12" fill="#fff"/></g><path d="M30 60c4-20 16-34 34-38" fill="none" stroke="#ff7a88" stroke-width="6" stroke-linecap="round"/></svg></i></div>
+<p>The Santa game<br />that <b>builds itself</b></p>
+<script>document.fonts.ready.then(() => (window.__ready = true));</script>

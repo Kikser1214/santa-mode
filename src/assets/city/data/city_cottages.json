@@ -1,0 +1,121 @@
+{
+ "file": "city_cottages",
+ "prefabs": [
+  {
+   "name": "cottage_a",
+   "kind": "house",
+   "style": "cottage",
+   "footprint": [
+    9.5,
+    9.2
+   ],
+   "lot": [
+    -9.4,
+    -9.1,
+    9.3,
+    12.64
+   ],
+   "height": 8.28,
+   "peak": 8.28,
+   "chimneys": [
+    [
+     -2.85,
+     8.07,
+     -1.856
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    4092,
+    396
+   ]
+  },
+  {
+   "name": "cottage_b",
+   "kind": "house",
+   "style": "cottage",
+   "footprint": [
+    9.9,
+    9.1
+   ],
+   "lot": [
+    -9.5,
+    -9.0,
+    11.4,
+    11.37
+   ],
+   "height": 8.04,
+   "peak": 8.04,
+   "chimneys": [
+    [
+     3.05,
+     7.87,
+     -1.824
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    5103,
+    668
+   ]
+  },
+  {
+   "name": "cottage_c",
+   "kind": "house",
+   "style": "cottage",
+   "footprint": [
+    9.1,
+    9.4
+   ],
+   "lot": [
+    -9.45,
+    -10.2,
+    10.0,
+    10.38
+   ],
+   "height": 7.69,
+   "peak": 7.69,
+   "chimneys": [
+    [
+     -2.65,
+     7.57,
+     -1.888
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    4982,
+    488
+   ]
+  },
+  {
+   "name": "cottage_d",
+   "kind": "house",
+   "style": "cottage",
+   "footprint": [
+    8.9,
+    8.8
+   ],
+   "lot": [
+    -9.0,
+    -8.9,
+    9.0,
+    10.01
+   ],
+   "height": 8.98,
+   "peak": 8.98,
+   "chimneys": [
+    [
+     2.55,
+     8.77,
+     -1.792
+    ]
+   ],
+   "flatRoof": false,
+   "tris": [
+    4189,
+    566
+   ]
+  }
+ ]
+}
