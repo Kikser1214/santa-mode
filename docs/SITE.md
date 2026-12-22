@@ -10,7 +10,7 @@ One rule holds the page together, and visitors are told it: **colour is in the g
 | Fees came in | `src/site/roadmap.ts` | `raised` (whole dollars) and `updated` (the date). Everything else on the page follows |
 | An era is in the game | `src/site/roadmap.ts` | that era's `shipped: true`. Its picture turns from blueprint to colour and the train moves on |
 | The real targets are decided | `src/site/roadmap.ts` | each era's `goal`, then `goalsFinal: true`. The "targets are placeholders" note goes away |
-| The coin is out | `src/site/links.ts` | `contractAddress`, `x`, `telegram`. Empty ones say "Not announced yet" |
+| The coin is out | `src/site/links.ts` | `contractAddress`, `x`, `telegram` (`github` is filled in). Empty ones say "Not announced yet" |
 | Something was built | `src/site/buildlog.ts` | a new entry at the TOP: the order, the title, what was made |
 | Before a release | `node tools/sitestats.mjs` | counts the real numbers (code, models, letters, tests) into `src/site/stats.ts` |
 
@@ -41,4 +41,7 @@ Change the script only when you must: a new take costs characters, and the film 
 
 - While `contractAddress` is null the top of the page says the coin is not out yet and speaks of the fees in the future. Filling it in switches that by itself.
 
-- The preview picture for shared links (`og:image` in `index.html`) needs the full address of the site, such as `https://…/media/card.jpg`.
+## Where it lives
+
+- Vercel builds and publishes https://santa-mode.vercel.app by itself after every push to `main` on GitHub. A push is a release.
+- If the site gets its own domain, change the address at the top of `index.html` (link previews) and in `README.md`.

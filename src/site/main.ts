@@ -292,7 +292,7 @@ function footer() {
       <p class="end__p">Somebody has to get coal.</p>
       ${btn('red huge', PLAY, 'Play now')}
       <!-- CONTRACT + SOCIAL SLOTS: values live in src/site/links.ts. Leave null until real. -->
-      <dl class="slots">${slot('Contract', links.contractAddress, false)}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}</dl>
+      <dl class="slots">${slot('Contract', links.contractAddress, false)}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}${slot('All the code', links.github, true)}</dl>
       <p class="slots__n">${links.contractAddress ? 'This page is the only place to copy the address from.' : 'There is no coin address yet. If somebody sends you one, it is fake. The real one will be on this page.'}</p>
       <div class="legal">
         <p><b class="adult">18+</b> Santa Mode is a parody for adults. Every character is made up; no real people or projects are shown.</p>

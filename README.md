@@ -2,6 +2,8 @@
 
 **The Santa game that builds itself.** Run the North Pole for a year, then deliver everything you promised in one night. It is free, runs in a browser, and is not for children.
 
+**[Play it now](https://santa-mode.vercel.app/play.html)** · [Website](https://santa-mode.vercel.app/) · [The 72-second explainer film](https://santa-mode.vercel.app/media/explained.mp4)
+
 ![The town goes up month by month, from empty snow to a lit Christmas town](docs/media/builds-itself.webp)
 
 An AI crew makes this game: the code, the 3D models, the letters, the music. A memecoin will pay for more of it. Its trading fees go into a build fund, and each time the fund reaches a target, the crew builds the next part of the roadmap.
@@ -86,7 +88,7 @@ Touch works too. The question mark on the title screen opens a short picture boo
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer, or 24.
+You need [Node.js](https://nodejs.org) 24 or 26 (22 works too, from 22.12).
 
 ```
 git clone https://github.com/Kikser1214/santa-mode.git
