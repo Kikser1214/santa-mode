@@ -9,8 +9,8 @@ import { art, big, link, onFocusedButton, plural, type ArtName } from './simple'
 function controls() {
   const key = (k: string) => h('kbd', null, k);
   const one = (what: string, ...how: (Node | string)[]) => h('span', null, h('b', null, what), ...how);
-  if (matchMedia('(pointer: coarse)').matches) return h('div', { class: 'how' }, one('Steer', 'left thumb'), one('Drop', 'tap on green'), one('Boost', 'hold the button'));
-  return h('div', { class: 'how' }, one('Steer', 'mouse or ', key('A'), key('D')), one('Drop', 'click or ', key('Space')), one('Boost', key('Shift')));
+  if (matchMedia('(pointer: coarse)').matches) return h('div', { class: 'how' }, one('Steer', 'stick, left thumb'), one('Drop', 'tap on green'), one('Boost', 'hold the button'));
+  return h('div', { class: 'how' }, one('Steer', key('A'), key('D')), one('Drop', key('Space')), one('Boost', key('Shift')));
 }
 
 export function briefingScreen(ctx: Ctx): Screen {

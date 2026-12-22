@@ -32,7 +32,7 @@ import { badgeCollection, pauseMenu, settingsPanel, titleScreen } from '../ui/me
 import { reckoningScreen } from '../ui/reckoning';
 import { forceGameOver, forceVictory, playToMonth, playUntil } from './autoplay';
 import { Game, peekSave, type Change } from './game';
-import { applyVolumes, settings } from './settings';
+import { applyVolumes, onGraphics, settings } from './settings';
 
 type ScreenId = 'title' | 'town' | 'mailroom' | 'briefing' | 'flying' | 'reckoning' | 'end';
 
@@ -80,7 +80,8 @@ try {
   await loadModels(TOWN_MODELS, (k) => loading(0.6 * k));
   performance.mark('boot:models');
   // `warm=0` measures how it was without the rehearsal
-  scene = createWorkshopScene(sceneHost, { cold: q.get('warm') !== '0' });
+  scene = createWorkshopScene(sceneHost, { cold: q.get('warm') !== '0', graphics: settings.graphics });
+  onGraphics.add((g) => scene?.setGraphics?.(g));
   props = mountProps(scene);
   performance.mark('boot:scene');
 } catch (e) {
@@ -386,7 +387,7 @@ function flyNight(opts: { auto?: boolean } = {}) {
   sfx('bell');
   let p: Promise<NightResult>;
   try {
-    p = runNight(host, setup, { auto: opts.auto ?? q.get('auto') === '1', quality: settings.quality, invertPitch: settings.invertPitch });
+    p = runNight(host, setup, { auto: opts.auto ?? q.get('auto') === '1', graphics: settings.graphics, invertPitch: settings.invertPitch });
   } catch (e) {
     console.error(e);
     host.remove();

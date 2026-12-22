@@ -75,14 +75,16 @@ const thrown = await turned((s) => shaky(200, 1200, s));
 say(thrown > 20, 'right: still turns after a throw', thrown + '°');
 await page.keyboard.up('KeyD');
 await rest();
-// nobody touches a key, the hand only rests on the mouse: the sleigh must not start to follow it
-const resting = await turned((s) => shaky(200, 1800, s));
-say(Math.abs(resting) < 25, 'a resting hand does not take the reins', resting + '°');
-// a real move does
-await page.mouse.move(640, 360);
-await page.mouse.move(1240, 360, { steps: 6 });
-const mouse = await turned((s) => page.waitForTimeout(1200).then(s));
-say(mouse > 25, 'a real move of the mouse steers again', mouse + '°');
+// the mouse does nothing at all in the flight: not when it rests, not when it is thrown about, not when it is clicked
+const gifts = () => page.evaluate(() => { const s = window.__night.state(); return [s.pending, s.total, s.wrongDrops].join(); });
+const had = await gifts();
+const resting = await turned(async (s) => {
+  await shaky(200, 900, s);
+  await page.mouse.move(1240, 360, { steps: 6 });
+  await page.mouse.click(1240, 360);
+  await page.waitForTimeout(900);
+});
+say(Math.abs(resting) < 25 && (await gifts()) === had, 'the mouse neither steers nor throws', resting + '°');
 // the page lost the keyboard to something else (address bar, another window): say so, and stop saying so
 const told = () => page.evaluate(() => /keys work again/.test(document.querySelector('.snh-prompt.on')?.textContent ?? ''));
 const before = await told();

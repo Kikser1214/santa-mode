@@ -203,7 +203,7 @@ void main() {
           transparent: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
-          side: THREE.DoubleSide,
+          side: THREE.DoubleSide, forceSinglePass: true,
         }),
       );
       m.visible = false;

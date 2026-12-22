@@ -359,7 +359,7 @@ const droneGeo = cached(() => {
     redOff: lens(0x5a0c14, 1),
     blueOn: lens(0x2a6aff, 5),
     blueOff: lens(0x0c1c5a, 1),
-    blur: new THREE.MeshBasicMaterial({ color: 0x9fb0c8, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+    blur: new THREE.MeshBasicMaterial({ color: 0x9fb0c8, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }),
   };
 });
 

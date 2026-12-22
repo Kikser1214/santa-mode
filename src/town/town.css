@@ -131,7 +131,14 @@
   .tw-note.year::after, .tw-note.gifts::after { left: 50%; top: -8px; rotate: 225deg; }
 }
 
-@media (pointer: coarse) { .trouble .tw-throw { display: block; } }
+.tw-stick { display: none; position: absolute; left: calc(18px + env(safe-area-inset-left, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 124px; height: 124px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .75); background: rgba(11, 16, 40, .42); opacity: .8; }
+.tw-stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 4px solid var(--ink); background: #ffd257; box-shadow: 0 4px 0 rgba(5, 9, 22, .5); }
+.tw-stick.held { left: 0; top: 0; bottom: auto; margin: -62px 0 0 -62px; opacity: 1; }
+@media (pointer: coarse) {
+  .tw-stick { display: block; }
+  .trouble .tw-throw { display: block; }
+  .tw-keys { bottom: 164px; }
+}
 @media (max-width: 1100px) {
   .tw-top { width: 38vw; } .tw-goal { font-size: 16px; }
 }

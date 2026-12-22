@@ -279,7 +279,7 @@ export function createLightCone(o: { length: number; r0: number; r1: number; col
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, forceSinglePass: true,
     fog: false,
     toneMapped: false,
   });

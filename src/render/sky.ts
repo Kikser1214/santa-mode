@@ -533,7 +533,7 @@ export function createAurora(ribbons = 5): Aurora {
     fragmentShader: AURORA_FRAG,
     blending: THREE.AdditiveBlending,
     transparent: false,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, forceSinglePass: true,
     depthWrite: false,
     depthTest: true,
     fog: false,

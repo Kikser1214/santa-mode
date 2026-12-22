@@ -22,6 +22,15 @@ export interface BuildLogEntry {
 export const buildlog: BuildLogEntry[] = [
   {
     date: '2026-12-22',
+    order: 'Only the keyboard, no mouse. Proper controls on phones. And make it faster.',
+    title: 'Hands off the mouse',
+    lines: [
+      'The sleigh listens to the keyboard and nothing else. On a phone there is a stick under your left thumb, in the village and in the air.',
+      'The game does less work for the same picture, and it picks the graphics your machine can carry by itself.',
+    ],
+  },
+  {
+    date: '2026-12-22',
     order: 'In the flight, sometimes only the mouse steers. Not the keyboard.',
     title: 'The keys win now',
     lines: ['A hand resting on the mouse was quietly pulling the other way. Now a key that is held down always steers, and a test holds it down to make sure.'],

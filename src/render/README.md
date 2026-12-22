@@ -26,6 +26,7 @@ function frame(dt: number, t: number) {
 | `render(dt)` | scene → HDR target → occlusion → (depth of field) → bloom, light shafts → grade/tone map → screen |
 | `resize()` | called automatically (ResizeObserver + window resize); safe to call by hand |
 | `setQuality(q)` / `quality` | switches tier at runtime, reallocates targets |
+| `setScale(k)` | draws fewer pixels (0.5 to 1) without changing the tier |
 | `onQuality(cb)` | subscribe to tier changes; returns an unsubscribe function |
 | `post` | live `PostSettings`, change any field at any time |
 | `stats` | `{ calls, triangles }` of the scene pass (shadows included, post excluded) |
@@ -47,6 +48,15 @@ From the depth buffer (medium and high):
 - `dof` (0 = off and free), `dofFocus`, `dofRange` (metres): for titles and portraits.
   `stage.post.dof = 0.6; stage.post.dofFocus = camera.position.distanceTo(santa)`
 - `shafts` (0.5): rays around the sun or moon, skipped while it is out of view.
+
+### Automatic graphics
+
+`autoQuality(stage, graphics, rich)` guesses a tier from the device, then watches the real frame rate: under 46 a second it steps
+down (tier first, then pixels). If nothing helps although the game is idle, the screen itself is slow, and it goes back up. The
+result is kept for a day. The player's own choice or `?quality=` switches it off. Call `tick(dt, busy)` once per drawn frame.
+
+`thrift.ts` patches two costs of three.js: shader lookups when kinds of meshes share a material, and moving things that are hidden.
+Transparent double-sided materials need `forceSinglePass: true`, or three.js looks their shader up twice a frame.
 
 ### Quality tiers
 

@@ -270,7 +270,7 @@ const QA: [string, string][] = [
   ['Is it really made by AI?', 'Yes: the code, the 3D models, the letters, the music and this page. Santa’s voice in the film is AI too. One person gives the orders and sends the bad ideas back.'],
   ['Will the coin make me money?', 'Do not count on it. It is a memecoin. It comes with no promise of profit, value or use, and buying it is not an investment in this game.'],
   ['Why 18+?', 'Crime, crude jokes, and a Santa who makes bad decisions on purpose. Everybody in it is made up. No real people or projects.'],
-  ['What do I need to run it?', 'A browser with a mouse, a keyboard or a touch screen. A computer is best. If it is slow, there is a low graphics setting behind the gear.'],
+  ['What do I need to run it?', 'A browser with a mouse, a keyboard or a touch screen. A computer is best. The game turns its own graphics down if your machine gets slow, and you can overrule it behind the gear.'],
 ];
 
 function questions() {

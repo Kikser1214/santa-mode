@@ -168,8 +168,8 @@ export class Enemies {
     private mean = 0,
   ) {
     this.beamTime = 2 + 1.4 * gentle - 0.7 * mean;
-    this.beamMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.4, 0.5), transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-    this.coneMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.6, 2.2), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.beamMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.4, 0.5), transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false });
+    this.coneMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.6, 2.2), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
     const beamGeo = new THREE.CylinderGeometry(0.6, 2.5, 1, 20, 1, true).translate(0, -0.5, 0);
     const coneR = Math.tan(CONE_HALF) * CONE_LEN;
     const coneGeo = new THREE.CylinderGeometry(0.3, coneR, CONE_LEN, 24, 1, true).translate(0, -CONE_LEN / 2, 0);

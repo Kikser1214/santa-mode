@@ -207,7 +207,7 @@ export function mats(): KitMaterials {
       transparent: true,
       opacity: 0.3,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.DoubleSide, forceSinglePass: true,
     }),
     rock: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.02, flatShading: true }),
     glow: new THREE.MeshBasicMaterial({ vertexColors: true }),

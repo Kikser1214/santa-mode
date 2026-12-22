@@ -128,7 +128,7 @@ export function createLightCone(opts: LightConeOptions = {}): THREE.Mesh<THREE.B
     fragmentShader: CONE_FRAG,
     blending: THREE.AdditiveBlending,
     transparent: true,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, forceSinglePass: true,
     depthWrite: false,
     fog: false,
     toneMapped: false,

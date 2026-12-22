@@ -79,7 +79,7 @@ export function createTrails(stage: Stage, size = 64): Trails {
   stampGeo.setIndex([0, 1, 2, 0, 2, 3]);
   stampGeo.setAttribute('aPlace', place);
   stampGeo.setAttribute('aTurn', turn);
-  const base = { depthTest: false, depthWrite: false, transparent: true, fog: false, toneMapped: false, side: THREE.DoubleSide } as const;
+  const base = { depthTest: false, depthWrite: false, transparent: true, fog: false, toneMapped: false, side: THREE.DoubleSide, forceSinglePass: true } as const;
   const stampMat = new THREE.ShaderMaterial({
     ...base,
     vertexShader: VERT,

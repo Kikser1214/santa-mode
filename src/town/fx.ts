@@ -439,12 +439,12 @@ export function createArrows() {
   shape.lineTo(-1.35, 0.7);
   shape.closePath();
   const flatGeo = new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2);
-  const flat = new THREE.Mesh(flatGeo, new THREE.MeshBasicMaterial({ color: 0xffd257, side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
+  const flat = new THREE.Mesh(flatGeo, new THREE.MeshBasicMaterial({ color: 0xffd257, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
   flat.renderOrder = 6;
   // a dark rim: yellow alone gets lost on sunlit snow
   const edge = new THREE.Shape([[0, 3.15], [1.85, 0.46], [0.74, 0.46], [0.74, -1.54], [-0.74, -1.54], [-0.74, 0.46], [-1.85, 0.46]].map(([x, y]) => new THREE.Vector2(x, y)));
   const rimGeo = new THREE.ShapeGeometry(edge).rotateX(Math.PI / 2);
-  const rim = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: 0x141f4a, side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7 }));
+  const rim = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: 0x141f4a, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7 }));
   rim.position.y = -0.03;
   rim.renderOrder = 5;
   flat.add(rim);

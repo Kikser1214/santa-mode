@@ -190,7 +190,7 @@ export class Species {
         if (cast && dist < v.shadows) this.write(shade!, i);
         if (!seen || (dist > max && !v.all)) continue;
         const r = d.radius * s;
-        if (!v.all && !v.sees(x, y + d.mid * s, z, r + dist * 0.04 + 1)) continue;
+        if (!v.all && !v.sees(x, y + d.mid * s, z, r + dist * 0.055 + 1.5)) continue;
         const was = this.isNear[i];
         const now = dist < (was ? nearAt * HYST : nearAt) ? 1 : 0;
         this.isNear[i] = now;

@@ -75,7 +75,7 @@ export interface Mirror {
   dispose(): void;
 }
 
-export function createMirror(stage: Stage, opts: { height?: number } = {}): Mirror {
+export function createMirror(stage: Stage, opts: { height?: number; skip?: { of: THREE.Object3D; names: Set<string> } } = {}): Mirror {
   const h = opts.height ?? 0;
   const { renderer, scene, camera } = stage;
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: true });
@@ -135,6 +135,11 @@ export function createMirror(stage: Stage, opts: { height?: number } = {}): Mirr
     if (target.width !== w || target.height !== hh) target.setSize(w, hh);
 
     back.length = 0;
+    if (opts.skip) for (const o of opts.skip.of.children)
+      if (o.visible && opts.skip.names.has(o.name)) {
+        o.visible = false;
+        back.push(o);
+      }
     for (const o of hide)
       if (o.visible) {
         o.visible = false;

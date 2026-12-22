@@ -65,7 +65,7 @@ void main() { gl_FragColor = vec4(uColor * vA * (1.0 - vX * vX), 1.0); }`,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        side: THREE.DoubleSide, forceSinglePass: true,
       }),
     );
     // ---- the two ribbons
@@ -108,7 +108,7 @@ void main() {
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        side: THREE.DoubleSide, forceSinglePass: true,
       }),
     );
     // ---- villages in the hills

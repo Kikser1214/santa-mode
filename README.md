@@ -80,11 +80,11 @@ On Christmas morning you get a grade from S to F. Your town stays, and the next 
 
 | | In town | In the sleigh |
 |---|---|---|
-| Move | `W` `A` `S` `D`, arrows, or click where you want to go | Mouse, or `A` `D` to turn and `W` `S` for height |
-| Act | `Space` or click throws a snowball | `Space` or click drops and throws |
+| Move | `W` `A` `S` `D`, arrows, or click where you want to go | `A` `D` or left and right to turn, `W` `S` or up and down for height |
+| Act | `Space` or click throws a snowball | `Space` drops and throws |
 | More | Mouse wheel zooms, `Esc` pauses | `Shift` boost, `Q` slow time, `F` coal, `V` camera, `Esc` pauses |
 
-Touch works too. The question mark on the title screen opens a short picture book that explains the rest.
+The mouse does nothing in the sleigh, that is on purpose. On a phone there is a stick under your left thumb, in town and in the sleigh, and buttons under your right one. The question mark on the title screen opens a short picture book that explains the rest.
 
 ## Run it
 
@@ -106,7 +106,7 @@ Then open <http://127.0.0.1:5190/play.html> for the game, or <http://127.0.0.1:5
 | `npm run build` | Makes the finished website and game in `dist` |
 | `npx tsx tools/townbalance.ts` | Lets five kinds of player run five years each and prints their grades and money |
 
-If the game is slow, pick low graphics behind the gear on the title screen.
+The game watches its own speed and picks the graphics that fit your computer or phone. To choose yourself, use the gear on the title screen.
 
 ## Inside the code
 

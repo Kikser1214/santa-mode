@@ -1,11 +1,12 @@
 /** Player settings (quality, invert pitch, volumes), kept in localStorage. */
 import { audio, getAudioSettings } from '../audio';
-import type { Quality } from '../render';
+import type { Graphics } from '../render';
 
 const KEY = 'santa-mode:settings:v1';
 
 export interface Settings {
-  quality: Quality;
+  /** 'auto' finds out by itself what the machine can do. */
+  graphics: Graphics;
   invertPitch: boolean;
   master: number;
   music: number;
@@ -19,7 +20,7 @@ function load(): Settings {
   } catch {
     /* audio optional */
   }
-  const base: Settings = { quality: 'high', invertPitch: false, master: a.master, music: a.music, sfx: a.sfx };
+  const base: Settings = { graphics: 'auto', invertPitch: false, master: a.master, music: a.music, sfx: a.sfx };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...base, ...(JSON.parse(raw) as Partial<Settings>) };
@@ -30,6 +31,9 @@ function load(): Settings {
 }
 
 export const settings: Settings = load();
+
+/** Called when the player picks other graphics. */
+export const onGraphics = new Set<(g: Graphics) => void>();
 
 export function saveSettings() {
   try {

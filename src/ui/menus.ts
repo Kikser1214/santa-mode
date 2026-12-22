@@ -2,7 +2,7 @@
 import * as sim from '../sim';
 import { BADGES } from '../sim';
 import { badgeBook, peekSave } from '../app/game';
-import { applyVolumes, saveSettings, settings } from '../app/settings';
+import { applyVolumes, onGraphics, saveSettings, settings } from '../app/settings';
 import { COUNTERS } from './counters';
 import type { Ctx, Screen } from './ctx';
 import { h } from './dom';
@@ -128,16 +128,17 @@ export function settingsPanel(close: () => void) {
   const quality = h('div', { class: 'seg' });
   const drawQuality = () => {
     quality.innerHTML = '';
-    for (const q of ['low', 'medium', 'high'] as const)
+    for (const q of ['auto', 'low', 'medium', 'high'] as const)
       quality.append(
         h(
           'button',
           {
             type: 'button',
-            class: settings.quality === q ? 'on' : '',
-            'aria-pressed': String(settings.quality === q),
+            class: settings.graphics === q ? 'on' : '',
+            'aria-pressed': String(settings.graphics === q),
             onclick: () => {
-              settings.quality = q;
+              settings.graphics = q;
+              for (const f of onGraphics) f(q);
               saveSettings();
               drawQuality();
             },

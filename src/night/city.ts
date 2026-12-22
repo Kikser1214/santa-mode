@@ -569,6 +569,7 @@ export function buildCity(seed: number): City {
     for (const o of near(c.x, c.z, 70)) if (!o.chimneys.length && o.index < buildings.length) arouse(o.index, 0.5 + Math.hypot(o.center.x - c.x, o.center.z - c.z) / 30);
   };
 
+  let odd = 0;
   const city: City = {
     root,
     buildings,
@@ -580,7 +581,9 @@ export function buildCity(seed: number): City {
     update,
     plan,
     pack(view) {
-      for (const sp of field) sp.pack(view);
+      // houses stand still: half of the species are sorted per frame, the other half on the next
+      odd ^= 1;
+      for (let i = 0; i < field.length; i++) if (view.all || i % 2 === odd) field[i].pack(view);
     },
     wake,
     wakeAll(p) {

@@ -22,12 +22,12 @@ const WORDS: Record<Lesson, { text: string; tone: Prompt['tone']; key: Record<In
   steer: {
     text: 'Steer to the light',
     tone: 'gold',
-    key: { mouse: '', keys: '', touch: '' },
-    sub: { mouse: 'point with the mouse', keys: 'mouse, or A and D', touch: 'drag with your left thumb' },
+    key: { keys: '', touch: '' },
+    sub: { keys: 'A and D, or the arrow keys', touch: 'with the stick, left thumb' },
   },
-  drop: { text: 'drop!', tone: 'good', key: { mouse: 'CLICK', keys: 'SPACE', touch: 'TAP' } },
-  coal: { text: 'throw coal', tone: 'bad', key: { mouse: 'CLICK', keys: 'SPACE', touch: 'TAP' } },
-  boost: { text: 'boost', tone: 'info', key: { mouse: 'SHIFT', keys: 'SHIFT', touch: 'HOLD' } },
+  drop: { text: 'drop!', tone: 'good', key: { keys: 'SPACE', touch: 'TAP' } },
+  coal: { text: 'throw coal', tone: 'bad', key: { keys: 'SPACE', touch: 'TAP' } },
+  boost: { text: 'boost', tone: 'info', key: { keys: 'SHIFT', touch: 'HOLD' } },
 };
 
 export class Coach {

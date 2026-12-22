@@ -10,6 +10,8 @@
  */
 import * as THREE from 'three';
 import { AO_BLUR_FRAG, AO_FRAG, AO_UPSAMPLE, DOF_BLUR_FRAG, DOF_PRE_FRAG, SHAFT_BLUR_FRAG, SHAFT_MASK_FRAG } from './passes';
+import { queryQuality } from './auto';
+import { installTwins } from './thrift';
 import type { PostSettings, Quality, QualityTier, Stage } from './types';
 
 export const QUALITY_TIERS: Record<Quality, QualityTier> = {
@@ -344,15 +346,6 @@ function passMaterial(frag: string, uniforms: Record<string, THREE.IUniform>, ad
   });
 }
 
-function queryQuality(): Quality | undefined {
-  try {
-    const v = new URLSearchParams(location.search).get('quality');
-    return v === 'low' || v === 'medium' || v === 'high' ? v : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function createStage(container: HTMLElement, opts: { quality?: Quality } = {}): Stage {
   let quality: Quality = opts.quality ?? queryQuality() ?? 'medium';
   let tier = QUALITY_TIERS[quality];
@@ -364,6 +357,7 @@ export function createStage(container: HTMLElement, opts: { quality?: Quality } 
     powerPreference: 'high-performance',
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  installTwins(renderer);
   // asking after every shader makes the browser wait for each one in turn
   renderer.debug.checkShaderErrors = import.meta.env?.DEV ?? false;
   // Tone mapping happens in the composite pass. These only matter if someone renders straight
@@ -563,13 +557,17 @@ export function createStage(container: HTMLElement, opts: { quality?: Quality } 
   const stats = { calls: 0, triangles: 0 };
   let time = 0;
   let disposed = false;
+  let scale = 1;
+  /** Phones have tiny pixels and few of them: a ratio of 1 is a blur there. */
+  const phone = window.matchMedia?.('(hover: none) and (pointer: coarse)').matches ? 1.5 : 1;
 
   function allocate(): void {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
-    let pr = Math.min(window.devicePixelRatio || 1, tier.pixelRatio);
+    let pr = Math.min(window.devicePixelRatio || 1, tier.pixelRatio * phone);
     const px = w * h * pr * pr;
     if (px > tier.maxPixels) pr *= Math.sqrt(tier.maxPixels / px);
+    pr *= scale;
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h);
     renderer.getDrawingBufferSize(size);
@@ -751,6 +749,11 @@ export function createStage(container: HTMLElement, opts: { quality?: Quality } 
       compKey = '';
       allocate();
       for (const cb of listeners) cb(q);
+    },
+    setScale(k: number) {
+      if (disposed || k === scale) return;
+      scale = k;
+      allocate();
     },
     onQuality(cb) {
       listeners.add(cb);

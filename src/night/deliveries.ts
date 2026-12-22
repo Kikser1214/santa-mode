@@ -232,7 +232,7 @@ void main() {
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.DoubleSide, forceSinglePass: true,
     });
     this.pillars = new THREE.InstancedMesh(pillarGeo, this.shaft, n);
     // a fat Christmas star over every house on the list
@@ -320,7 +320,7 @@ export class DropRing {
   private ring: THREE.Mesh;
   private disc: THREE.Mesh;
   private wave: THREE.Mesh;
-  private ringMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+  private ringMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide, forceSinglePass: true });
   /** A curtain of light that stands on the ring: runs in dashes while it is only a guess, closes when a drop goes in. */
   private curtain: THREE.Mesh;
   private curtainMat = new THREE.ShaderMaterial({
@@ -340,7 +340,7 @@ void main() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, forceSinglePass: true,
   });
   private discMat = new THREE.ShaderMaterial({
     uniforms: { uColor: { value: new THREE.Color() }, uA: { value: 0 } },
@@ -349,10 +349,10 @@ void main() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, forceSinglePass: true,
   });
   private sure = 0;
-  private waveMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  private waveMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true });
   private r = 34;
   private alpha = 0;
   private waveT = 9;

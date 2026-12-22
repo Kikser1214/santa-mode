@@ -184,7 +184,7 @@ export function createSnowfall(maxCount: number): Snowfall {
     vertexShader: FALL_VERT,
     fragmentShader: FALL_FRAG,
     transparent: true,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, forceSinglePass: true,
     depthWrite: false,
     depthTest: true,
     fog: false,

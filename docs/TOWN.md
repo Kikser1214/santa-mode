@@ -40,6 +40,9 @@ gifts → sleigh or van?** Nothing is explained before it is needed. One short l
 WASD / arrows, or click / tap the ground (or a pad) to walk there. Space, or click on an enemy, throws.
 Mouse wheel zooms. Esc pauses. That is all.
 
+On a phone a walking stick sits at the bottom left, always in sight; a quick tap there still counts as a tap. In the flight there is
+the same stick, and the mouse does nothing: keys or stick only.
+
 ## December
 
 One letter at a time, big, in the middle. Three buttons: **GIFT**, **COAL**, **SKIP**. One number for stock:
@@ -125,7 +128,9 @@ A saved source file reloads the dev page, so test a frozen build: `npx vite buil
 | `tools/towninput.mjs mouse\|keys\|touch` | What does a stranger get in the first 42 seconds? |
 | `tools/townrun.mjs [seed] [rate]` | Does a whole year play through to December? |
 | `tools/townfoes.mjs humbug\|ufo fight\|ignore\|tap` | Do the fights work, and what does ignoring them cost? |
-| `tools/nightkeys.mjs` | In the flight: does a held key steer, whatever the other hand does? |
+| `tools/nightkeys.mjs` | In the flight: does a held key steer, and does the mouse really do nothing? |
+| `tools/autoquality.mjs` | Do fast computers stay pretty and slow ones get faster, by themselves? |
+| `tools/ab.mjs <old url> <new url> [quality]` | Is the new build faster than the old one? Measures them turn by turn. |
 | `tools/townbugs.mjs [name]` | Is anything a playtester got stuck on back? |
 | `tools/fullrun.mjs [seed]` | Town, letters, the real Night, Reckoning, year 2: does it all join up? |
 | `tools/film.mjs town\|night out.mp4` | Films the canvas for the website. |

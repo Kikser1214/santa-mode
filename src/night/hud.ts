@@ -115,10 +115,12 @@ const CSS = /* css */ `
 .snh-boost { right:calc(var(--pad) + 132px); bottom:calc(var(--pad) + 2px); width:78px; height:78px; border-color:rgba(61,242,255,.6); }
 .snh-boost.down { background:rgba(24,120,150,.85); }
 .snh-pausebtn { top:calc(var(--pad) + clamp(62px,10vmin,76px)); right:var(--pad); width:44px; height:44px; border-width:2px; }
-.snh-stick { position:absolute; left:0; top:0; width:124px; height:124px; margin:-62px 0 0 -62px; border-radius:50%; border:3px solid rgba(223,233,245,.4); background:rgba(12,20,52,.3); display:none; }
-.snh-stick i { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(242,180,65,.9); box-shadow:0 0 14px rgba(242,180,65,.6); }
-.snh.touch .snh-magic { left:var(--pad); transform:none; }
-.snh.touch .snh-magic div { width:clamp(110px,26vw,190px); }
+.snh-stick { position:absolute; left:0; top:0; width:124px; height:124px; margin:-62px 0 0 -62px; border-radius:50%; border:4px solid rgba(255,255,255,.75); background:rgba(11,16,40,.42); opacity:.8; }
+.snh-stick.held { opacity:1; }
+.snh-stick:not(.held) { left:calc(var(--pad) + 74px); top:auto; bottom:calc(var(--pad) + 8px); margin-bottom:0; }
+.snh-stick i { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; box-sizing:border-box; border:4px solid #0b1028; border-radius:50%; background:#ffd257; box-shadow:0 4px 0 rgba(5,9,22,.5); }
+.snh.touch .snh-magic { left:auto; right:calc(var(--pad) + 6px); bottom:calc(var(--pad) + 128px); transform:none; }
+.snh.touch .snh-magic div { width:clamp(110px,20vw,170px); }
 .snh.touch .snh-sub { bottom:calc(var(--pad) + 34px); max-width:42%; }
 @media (orientation:portrait) { .snh.touch .snh-sub { top:84px; bottom:auto; width:64%; max-width:64%; } }
 .snh.talk .snh-sub { opacity:0; }
@@ -308,7 +310,7 @@ export class Hud {
       this.labelInvert();
     });
     button('quit', 'Abandon the Night', () => actions.quit());
-    el('p', '', box, '<b>Mouse</b> or <b>A D</b> steer · <b>Space</b> or <b>click</b> drop and throw · <b>Shift</b> boost<br>Also: <b>W S</b> height · <b>Q</b> slow time · <b>F</b> coal · <b>E C</b> speed · <b>V</b> camera · <b>M</b> mouse steering');
+    el('p', '', box, '<b>A D</b> or <b>← →</b> steer · <b>Space</b> drop and throw · <b>Shift</b> boost<br>Also: <b>W S</b> height · <b>Q</b> slow time · <b>F</b> coal · <b>E C</b> speed · <b>V</b> camera');
     this.labelInvert();
   }
 
@@ -359,13 +361,17 @@ export class Hud {
     this.vig.style.opacity = v.boosting ? '1' : '0';
     this.slowEl.style.opacity = v.slow ? '1' : '0';
     this.root.classList.toggle('fp', v.view === 'first');
+    this.stick.classList.toggle('held', !!v.stick);
     if (v.stick) {
-      this.stick.style.display = 'block';
       this.stick.style.transform = `translate(${v.stick.x0}px, ${v.stick.y0}px)`;
       const dx = clamp(v.stick.x - v.stick.x0, -44, 44);
       const dy = clamp(v.stick.y - v.stick.y0, -44, 44);
       (this.stick.firstElementChild as HTMLElement).style.transform = `translate(${dx}px, ${dy}px)`;
-    } else this.stick.style.display = 'none';
+    } else if (this.stick.style.transform) {
+      // back to its corner, where the next thumb finds it
+      this.stick.style.transform = '';
+      (this.stick.firstElementChild as HTMLElement).style.transform = '';
+    }
 
     this.drawPrompt(v);
     const act = v.act ?? '';

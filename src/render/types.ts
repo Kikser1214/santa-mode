@@ -94,6 +94,8 @@ export interface Stage {
   compile(onProgress?: (k: number) => void): Promise<void>;
   resize(): void;
   setQuality(q: Quality): void;
+  /** Share of the tier's resolution, 1 = all of it. */
+  setScale(k: number): void;
   dispose(): void;
   /** Current quality tier. */
   readonly quality: Quality;

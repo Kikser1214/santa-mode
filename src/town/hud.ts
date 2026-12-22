@@ -37,12 +37,15 @@ export class Hud {
   private keys = h('div', { class: 'tw-keys' });
   private edge = h('div', { class: 'tw-edge' }, h('i'), h('span'));
   private bubble = h('div', { class: 'tw-bubble' });
+  private bubbleW = 0;
   private bubbleT = 0;
   private flash = h('div', { class: 'tw-flash' });
   /** Something new, said once, pinned to the counter it is about. */
   private news = h('div', { class: 'tw-news', role: 'status' });
   private lit: HTMLElement | null = null;
   private box!: Record<Counter, HTMLElement>;
+  /** Walking stick for thumbs (town.css shows it on touch screens only). */
+  private stick = h('div', { class: 'tw-stick', 'aria-hidden': 'true' }, h('i'));
   readonly throwBtn = h('button', { class: 'tw-throw', 'aria-label': 'Throw a snowball' }, h('span', null, 'THROW'));
   readonly menuBtn = h('button', { class: 'tw-menu', 'aria-label': 'Pause' }, art('pause'));
   private lastBags = -1;
@@ -90,6 +93,7 @@ export class Hud {
       this.edge,
       this.news,
       this.keys,
+      this.stick,
       this.throwBtn,
     );
   }
@@ -131,9 +135,9 @@ export class Hud {
   }
 
   private nudge(el: HTMLElement, cls: string) {
+    // the class goes off now and on in the next frame: that restarts the bounce without a layout in the middle of this one
     el.classList.remove('up', 'down');
-    void el.offsetWidth;
-    el.classList.add(cls);
+    requestAnimationFrame(() => el.classList.add(cls));
   }
 
   setGoal(text: string, tone = '') {
@@ -213,16 +217,17 @@ export class Hud {
     clearTimeout(this.bubbleT);
     this.bubble.textContent = text;
     this.bubble.classList.remove('on');
-    void this.bubble.offsetWidth;
+    this.bubbleW = this.bubble.offsetWidth;
     this.bubble.classList.add('on');
     this.bubbleT = window.setTimeout(() => this.bubble.classList.remove('on'), ms);
   }
   get speaking() {
     return this.bubble.classList.contains('on');
   }
-  bubbleAt(x: number, y: number) {
+  /** W: width of the picture. Nothing is measured here: this runs every frame. */
+  bubbleAt(x: number, y: number, W: number) {
+    if (!this.speaking) return;
     // beside him, never over what he is walking to
-    const W = this.el.clientWidth;
     // on a phone there is no room beside him: a caption at the bottom instead
     const cap = W <= 720;
     this.bubble.classList.toggle('cap', cap);
@@ -230,7 +235,7 @@ export class Hud {
       this.bubble.style.transform = '';
       return;
     }
-    const w = this.bubble.offsetWidth;
+    const w = this.bubbleW;
     const flip = x + w + 24 > W;
     this.bubble.classList.toggle('flip', flip);
     this.bubble.style.transform = `translate(${Math.max(8, flip ? x - w - 66 : x + 12)}px, ${Math.max(150, y)}px) translateY(-60%)`;
@@ -291,8 +296,24 @@ export class Hud {
     const touch = matchMedia('(pointer: coarse)').matches;
     const key = (k: string) => `<kbd>${k}</kbd>`;
     this.keys.classList.toggle('on', !!kind);
-    if (kind === 'move') this.keys.innerHTML = touch ? '<span>Hold a finger where you want to go</span>' : `${key('W')}${key('A')}${key('S')}${key('D')}<span>or just click where you want to go</span>`;
+    if (kind === 'move') this.keys.innerHTML = touch ? '<span>Walk with the stick, or tap where to go</span>' : `${key('W')}${key('A')}${key('S')}${key('D')}<span>or just click where you want to go</span>`;
     if (kind === 'throw') this.keys.innerHTML = touch ? '<span>Tap THROW</span>' : `${key('SPACE')}<span>throw a snowball</span>`;
+  }
+
+  /** Where the thumb went down and where it is now (page pixels), or null: back to its corner. */
+  stickTo(s: { x0: number; y0: number; x: number; y: number } | null) {
+    this.stick.classList.toggle('held', !!s);
+    const knob = this.stick.firstElementChild as HTMLElement;
+    if (!s) {
+      this.stick.style.transform = knob.style.transform = '';
+      return;
+    }
+    const o = this.el.getBoundingClientRect();
+    this.stick.style.transform = `translate(${s.x0 - o.left}px, ${s.y0 - o.top}px)`;
+    const dx = s.x - s.x0;
+    const dy = s.y - s.y0;
+    const k = Math.min(1, 42 / Math.max(1, Math.hypot(dx, dy)));
+    knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
   }
 
   redFlash() {

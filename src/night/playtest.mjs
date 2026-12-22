@@ -1,6 +1,6 @@
-// Play the Night with real mouse, key and touch events, the way a person would.
+// Play the Night with real key and touch events, the way a person would.
 //
-//   node src/night/playtest.mjs --pilot clumsy|practised|idle|auto --input mouse|keys|touch --seeds 1,2,3
+//   node src/night/playtest.mjs --pilot clumsy|practised|idle|auto --input keys|touch --seeds 1,2,3
 //        [--query "year=1&deliveries=10"] [--shots shots/night/simple/run] [--every 12] [--w 1280 --h 720]
 //
 // "practised" has flown a few Nights: the same hands with about half the delay and half the error.
@@ -15,7 +15,7 @@ import { dirname, resolve } from 'node:path';
 const flags = {};
 for (let i = 2; i < process.argv.length; i += 2) flags[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const pilot = flags.pilot ?? 'clumsy';
-const input = flags.input ?? 'mouse';
+const input = flags.input ?? 'keys';
 const human = pilot === 'clumsy' || pilot === 'practised';
 /** 1 = clumsy, 0.5 = practised. */
 const c = pilot === 'practised' ? 0.5 : 1;

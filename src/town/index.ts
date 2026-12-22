@@ -60,6 +60,8 @@ interface Goal {
   call?: boolean;
 }
 
+/** Thumb travel for a full step, px. */
+const STICK = 48;
 const V = (p: readonly [number, number], y = 0) => new THREE.Vector3(p[0], y, p[1]);
 /** The spot in front of a prop, `d` metres out. */
 const before = (p: readonly [number, number], yaw: number, d: number) => new THREE.Vector3(p[0] + Math.sin(yaw) * d, 0, p[1] + Math.cos(yaw) * d);
@@ -121,6 +123,10 @@ export class TownPlay implements PlayDriver, Host {
   private stuck = 0;
   private keys = new Set<string>();
   private pointer: { x: number; y: number; t: number; held: boolean } | null = null;
+  /** The thumb on the walking stick. */
+  private stick: { id: number; x0: number; y0: number; x: number; y: number; t: number; far: number } | null = null;
+  /** Size of the picture. Asking the page for it many times a frame makes it lay itself out every time. */
+  private view = { w: 1, h: 1 };
   private solids: ReturnType<PlayKit['solids']> = [];
   /** Small things to slip round; nothing that stands where he has to stand. */
   private posts: { x: number; z: number; r: number }[] = [];
@@ -260,14 +266,26 @@ export class TownPlay implements PlayDriver, Host {
       el.addEventListener(type, fn as EventListener, opts);
       this.off.push(() => el.removeEventListener(type, fn as EventListener, opts));
     };
-    const { canvas } = this.kit;
+    const { canvas, container } = this.kit;
+    const measure = () => (this.view = { w: container.clientWidth || 1, h: container.clientHeight || 1 });
+    measure();
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(container);
+    this.off.push(() => sizes.disconnect());
+    canvas.style.touchAction = 'none';
     on<KeyboardEvent>(window, 'keyup', (e) => this.keys.delete(e.code));
     on(window, 'blur', () => {
       this.keys.clear();
       if (this.pointer) this.pointer.held = false;
+      this.letGo();
     });
     on<PointerEvent>(canvas, 'pointerdown', (e) => {
       if (this.frozen || e.button > 0) return;
+      if (e.pointerType !== 'mouse' && !this.stick && this.underThumb(e.clientX, e.clientY)) {
+        this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), far: 0 };
+        this.hud.stickTo(this.stick);
+        return;
+      }
       const over = this.hud.over(e.clientX, e.clientY);
       if (over) {
         // the line that says what is next is a button too; the counters are glass
@@ -279,12 +297,34 @@ export class TownPlay implements PlayDriver, Host {
       this.tap(e.clientX, e.clientY);
     });
     on<PointerEvent>(window, 'pointermove', (e) => {
+      const s = this.stick;
+      if (s && e.pointerId === s.id) {
+        s.x = e.clientX;
+        s.y = e.clientY;
+        const d = Math.hypot(s.x - s.x0, s.y - s.y0);
+        s.far = Math.max(s.far, d);
+        // it follows a long drag, so turning round always answers at once
+        if (d > STICK * 1.3) {
+          const k = (d - STICK * 1.3) / d;
+          s.x0 += (s.x - s.x0) * k;
+          s.y0 += (s.y - s.y0) * k;
+        }
+        this.hud.stickTo(s);
+        return;
+      }
       if (this.pointer?.held) {
         this.pointer.x = e.clientX;
         this.pointer.y = e.clientY;
       }
     });
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      const s = this.stick;
+      if (s && e.pointerId === s.id) {
+        this.letGo();
+        // a quick tap there is still a tap
+        if (e.type === 'pointerup' && s.far < 12 && performance.now() - s.t < 240 && !this.frozen) this.tap(s.x, s.y);
+        return;
+      }
       if (!this.pointer) return;
       // a long hold steers; letting go stops him there
       if (performance.now() - this.pointer.t > 240) this.path = [];
@@ -300,6 +340,17 @@ export class TownPlay implements PlayDriver, Host {
       this.throwBall();
     });
     on(this.hud.menuBtn, 'click', () => this.o.menu());
+  }
+
+  /** The corner that belongs to the left thumb. */
+  private underThumb(x: number, y: number) {
+    const r = this.kit.canvas.getBoundingClientRect();
+    return x - r.left < Math.min(300, r.width * 0.46) && r.bottom - y < Math.min(300, r.height * 0.6);
+  }
+  private letGo() {
+    if (!this.stick) return;
+    this.stick = null;
+    this.hud.stickTo(null);
   }
 
   /** Keydown, handed over by the shell. True when it was ours. */
@@ -325,6 +376,7 @@ export class TownPlay implements PlayDriver, Host {
     this.paused = p;
     this.keys.clear();
     this.pointer = null;
+    this.letGo();
   }
 
   private groundUnder(x: number, y: number): THREE.Vector3 | null {
@@ -424,8 +476,7 @@ export class TownPlay implements PlayDriver, Host {
   }
   private screen(p: THREE.Vector3) {
     const v = p.clone().project(this.kit.stage.camera);
-    const W = this.kit.container.clientWidth;
-    const H = this.kit.container.clientHeight;
+    const { w: W, h: H } = this.view;
     // behind the camera everything comes out mirrored
     const front = v.z < 1;
     const f = front ? 1 : -1;
@@ -446,6 +497,7 @@ export class TownPlay implements PlayDriver, Host {
     const fresh = refreshVisitor(this.s, p);
     this.keys.clear();
     this.pointer = null;
+    this.letGo();
     this.path = [];
     const layer = h('div', { class: 'tw-card' });
     const card = visitorCard(fresh, (i) => {
@@ -705,6 +757,11 @@ export class TownPlay implements PlayDriver, Host {
     if (k.has('KeyD') || k.has('ArrowRight')) dx += 1;
     if (k.has('KeyW') || k.has('ArrowUp')) dz -= 1;
     if (k.has('KeyS') || k.has('ArrowDown')) dz += 1;
+    const s = this.stick;
+    if (s && Math.hypot(s.x - s.x0, s.y - s.y0) > STICK * 0.2) {
+      dx = s.x - s.x0;
+      dz = s.y - s.y0;
+    }
     if (dx || dz) this.path = [];
     else if (this.pointer?.held && performance.now() - this.pointer.t > 240) {
       const g = this.groundUnder(this.pointer.x, this.pointer.y);
@@ -1391,7 +1448,7 @@ export class TownPlay implements PlayDriver, Host {
     if (near) this.signs.tip.set(`<b>${near.pad.title}</b>${near.pad.gives}`);
     this.place(this.signs.tip, near ? near.at.clone().add(new THREE.Vector3(0, 0.2, 3.5)) : this.pos, !!near && !this.frozen);
     const head = this.screen(this.pos.clone().add(new THREE.Vector3(1.6, 3.6, 0)));
-    hud.bubbleAt(head.x, head.y);
+    hud.bubbleAt(head.x, head.y, this.view.w);
 
     // trouble you cannot see
     hud.el.classList.toggle('trouble', this.foes.length > 0);

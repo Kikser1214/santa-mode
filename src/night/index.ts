@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import type { NightResult, NightSetup } from '../core/types';
 import { createRng } from '../core/rng';
-import { createAtmosphere, createStage, type Quality } from '../render';
+import { autoQuality, createAtmosphere, createStage, type AutoQuality, type Graphics, type Quality } from '../render';
 import { createGift, createSleighTeam } from '../assets/hero';
 import { audio, type Sfx } from '../audio';
 import { loadModels } from '../models';
@@ -41,6 +41,8 @@ export interface NightOptions {
   /** Start with pitch inverted (W dives, S climbs). The I key still toggles it mid-flight. */
   invertPitch?: boolean;
   quality?: Quality;
+  /** 'auto' (default) watches the frame rate; ignored when `quality` is given. */
+  graphics?: Graphics;
   /** Print fps and draw calls at the bottom. */
   debug?: boolean;
 }
@@ -187,8 +189,10 @@ class NightGame {
   private lowTimeSaid = false;
   private noMagicSaid = false;
   private focus: Target | null = null;
-  private quality: Quality;
-  private perf = { acc: 0, n: 0, checks: 0, fps: 60, calls: 0, tris: 0 };
+  private looks: AutoQuality | null;
+  /** Size of the picture; measured on resize only, asking every frame makes the page lay itself out. */
+  private size = { w: 1280, h: 720 };
+  private perf = { acc: 0, n: 0, fps: 60, calls: 0, tris: 0 };
   private listeners: [EventTarget, string, EventListener][] = [];
   private aimMid = new THREE.Vector3();
   private tagPos = new THREE.Vector3();
@@ -200,8 +204,8 @@ class NightGame {
     private opts: NightOptions,
     private resolve: (r: NightResult) => void,
   ) {
-    this.quality = opts.quality ?? 'high';
-    this.stage = createStage(container, { quality: this.quality });
+    this.stage = createStage(container, { quality: opts.quality });
+    this.looks = opts.quality ? null : autoQuality(this.stage, opts.graphics, true);
     this.atmo = createAtmosphere(this.stage, 'city-night');
     this.rng = createRng(setup.seed).fork('night');
     this.city = buildCity(setup.seed);
@@ -309,10 +313,14 @@ class NightGame {
     };
     on(window, 'keydown', () => audio.init());
     on(window, 'pointerdown', () => audio.init());
-    on(window, 'resize', () => this.stage.resize());
-    on(window, 'wheel', (e: WheelEvent) => {
-      this.flight.throttle = clamp(this.flight.throttle - Math.sign(e.deltaY) * 0.08, 0, 1);
+    const measure = () => (this.size = { w: this.container.clientWidth || 1280, h: this.container.clientHeight || 720 });
+    measure();
+    on(window, 'resize', () => {
+      this.stage.resize();
+      measure();
     });
+    // the mouse does nothing up here, so it does not hang about in the picture either
+    this.container.style.cursor = 'none';
     this.enemies.prepare();
     try {
       audio.init();
@@ -326,11 +334,14 @@ class NightGame {
     else this.hud.showTitle(n === 1 ? 'One chimney' : `${n} chimneys`, coal === n ? 'All coal. Be done by sunrise.' : 'Be done by sunrise.', INTRO);
     this.installApi();
     this.last = performance.now();
+    let busy = 0;
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+      if (this.frames > 3 && !this.paused) this.looks?.tick((now - this.last) / 1000, busy);
       this.last = now;
       this.frame(dt);
+      busy = (performance.now() - now) / 1000;
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -344,10 +355,6 @@ class NightGame {
     }
     if (this.paused) return;
     if (c === 'KeyV') this.toggleView();
-    if (c === 'KeyM') {
-      this.controls.mouseSteer = !this.controls.mouseSteer;
-      this.hud.pop(`Mouse steering ${this.controls.mouseSteer ? 'on' : 'off'}`, '', 'soft');
-    }
     if (c === 'KeyI') {
       this.controls.invert = !this.controls.invert;
       this.hud.pop(`Up and down ${this.controls.invert ? 'inverted' : 'normal'}`, '', 'soft');
@@ -361,6 +368,7 @@ class NightGame {
 
   private setPaused(p: boolean) {
     this.paused = p;
+    this.container.style.cursor = p ? '' : 'none';
     this.hud.setPaused(p);
     this.controls.release();
     if (p) audio.flight(null);
@@ -710,7 +718,7 @@ class NightGame {
     this.updateHud(realDt, dawn, boosting);
     const warm = this.frames < 2;
     this.view.all = warm;
-    this.view.detail = this.quality === 'high' ? 1.25 : this.quality === 'low' ? 0.75 : 1;
+    this.view.detail = this.stage.quality === 'high' ? 1.25 : this.stage.quality === 'low' ? 0.75 : 1;
     this.view.set(this.stage.camera);
     this.city.pack(this.view);
     this.life.pack(this.view);
@@ -1088,15 +1096,14 @@ class NightGame {
       ready,
       stick: this.controls.stick,
     });
-    const w = this.stage.renderer.domElement.clientWidth || 1280;
-    const h = this.stage.renderer.domElement.clientHeight || 720;
+    const { w, h } = this.size;
     this.houseOnScreen = this.hud.world(
       realDt, cam, w, h,
       fc && flying && !(ready && prompt?.lesson === 'drop') ? { pos: this.tagPos.copy(fc.chimney).setY(fc.chimney.y + 13), who: fc.delivery.from, dist, coal: fc.delivery.payload === 'coal', go: ready } : null,
       this.foe ? { pos: this.foe.pos, ready: this.act === 'coal' } : null,
     );
     if (this.opts.debug) {
-      this.hud.debug.textContent = `${this.perf.fps.toFixed(0)} fps · ${this.perf.calls} calls · ${(this.perf.tris / 1000).toFixed(0)}k tris · q=${this.quality} · bldg ${this.city.stats.buildings} (${this.city.stats.species} species, ${this.city.stats.buildMs} ms, ${Math.round(this.city.awake() * 100)}% awake)${this.autoOn ? ' · AUTOPILOT' : ''}`;
+      this.hud.debug.textContent = `${this.perf.fps.toFixed(0)} fps · ${this.perf.calls} calls · ${(this.perf.tris / 1000).toFixed(0)}k tris · q=${this.stage.quality} · bldg ${this.city.stats.buildings} (${this.city.stats.species} species, ${this.city.stats.buildMs} ms, ${Math.round(this.city.awake() * 100)}% awake)${this.autoOn ? ' · AUTOPILOT' : ''}`;
     } else if (this.autoOn) this.hud.debug.textContent = 'AUTOPILOT';
   }
 
@@ -1108,16 +1115,6 @@ class NightGame {
     this.perf.fps = 1 / avg;
     this.perf.acc = 0;
     this.perf.n = 0;
-    this.perf.checks++;
-    if (this.opts.quality || this.perf.checks < 2) return;
-    // Step quality down if frames run long; never back up mid-night (no popping).
-    if (avg > 1 / 40 && this.quality === 'high') {
-      this.quality = 'medium';
-      this.stage.setQuality('medium');
-    } else if (avg > 1 / 28 && this.quality === 'medium' && this.perf.checks > 3) {
-      this.quality = 'low';
-      this.stage.setQuality('low');
-    }
   }
 
   private checkEnd() {
@@ -1256,7 +1253,7 @@ class NightGame {
           drawCalls: g.perf.calls,
           triangles: g.perf.tris,
           fps: Math.round(g.perf.fps),
-          quality: g.quality,
+          quality: g.stage.quality,
           city: g.city.stats,
           auto: g.autoOn,
           aim: { impact: g.pred.impact.toArray().map((v) => Math.round(v)), miss: Math.round(g.pred.miss), target: g.pred.target ? g.pred.target.i : -1 },

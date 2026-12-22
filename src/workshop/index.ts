@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import type { Animated, Vent } from '../core/model';
 import { createRng } from '../core/rng';
 import { BUILDING_KINDS, type BuildingKind, type ElfRole } from '../core/types';
-import { createAtmosphere, createGlowSprite, createLightPools, createMirror, createStage, createTrails, createVents, type Quality, type Stage, type Trails } from '../render';
+import { createAtmosphere, createGlowSprite, createLightPools, autoQuality, createMirror, createStage, createTrails, createVents, type Graphics, type Quality, type Stage, type Trails } from '../render';
 import { type GiantTree, fuseStatics, createBuilding, createDecor, createNorthPoleBase, setShadowDetail, type WorkshopBuilding } from '../assets/northpole';
 import { createDrone, createMrsClaus } from '../assets/cast';
 import { createSanta, createReindeer, createSleighTeam } from '../assets/hero';
@@ -122,10 +122,14 @@ export interface WorkshopScene {
   stats?(): { calls: number; triangles: number; elves: number; fps: number; quality: Quality };
   /** Optional: change the render quality tier. */
   setQuality?(q: Quality): void;
+  /** Optional: what the player picked in the settings. */
+  setGraphics?(g: Graphics): void;
 }
 
 export interface WorkshopOptions {
   quality?: Quality;
+  /** 'auto' (default) watches the frame rate; ignored when `quality` is given. */
+  graphics?: Graphics;
   /** Draw nothing until `rehearse` has run. */
   cold?: boolean;
   /** Frame-rate cap (default 60). The town is a backdrop; 30 is plenty on weak machines. */
@@ -183,6 +187,7 @@ const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export function createWorkshopScene(container: HTMLElement, opts: WorkshopOptions = {}): WorkshopScene {
   if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
   const stage: Stage = createStage(container, { quality: opts.quality });
+  const auto = opts.quality ? null : autoQuality(stage, opts.graphics);
   const scene = stage.scene;
   const camera = stage.camera;
   camera.near = 0.5;
@@ -195,13 +200,13 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
   stage.post.bloomThreshold = 1.55;
   stage.post.contrast = 1.12;
   stage.post.saturation = 1.14;
-  const mirror = createMirror(stage);
-  const flakes = scene.getObjectByName('snowfall');
-  if (flakes) mirror.hide.push(flakes);
-
   const world = new THREE.Group();
   world.name = 'workshop-town';
   scene.add(world);
+  // small things, signs and marks on the ground cost the mirror a lot and nobody would miss them in a puddle
+  const mirror = createMirror(stage, { skip: { of: world, names: new Set(['gift-bench', 'town-fx', 'runway', 'paddock-fence', 'igloo', 'emotes', 'smoke', 'wildlife', 'elves', '']) } });
+  const flakes = scene.getObjectByName('snowfall');
+  if (flakes) mirror.hide.push(flakes);
 
   // ---------------------------------------------------------------- the base and set dressing
   const base = createNorthPoleBase({ seed: 1 });
@@ -453,7 +458,23 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
   const shadowBudget = () => {
     crowd.shadows = stage.quality === 'high';
     setShadowDetail(base.root, stage.quality === 'high' ? 'full' : 'lite');
+    smallShadows();
   };
+  /** On low only houses, trees and Santa throw a shadow: props and animals are a third of the shadow draws. */
+  const SMALL = new Set(['gift-bench', 'van', 'sleigh-dock', 'wildlife', 'seasons', 'set-dressing', 'reindeer', 'rudolph', 'cast_humbug', 'cast_baba', 'town-fx']);
+  function smallShadows() {
+    const off = stage.quality === 'low';
+    for (const c of world.children) {
+      if (!SMALL.has(c.name) || !!c.userData.noShadow === off) continue;
+      c.userData.noShadow = off;
+      c.traverse((o) => {
+        if (off) {
+          o.userData.threw = o.castShadow;
+          o.castShadow = false;
+        } else if (o.userData.threw !== undefined) o.castShadow = o.userData.threw;
+      });
+    }
+  }
   shadowBudget();
   world.add(crowd.root);
   const emotes = new Emotes();
@@ -954,16 +975,34 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
   let time = 0;
   let fps = 60;
   let firstView = true;
-  const minFrame = 1000 / (opts.maxFps ?? 60) - 1.5;
+  const minFrame = 1000 / (opts.maxFps ?? 60) + 1;
+  /** Milliseconds between two refreshes of the screen, from the shortest of the last few gaps. */
+  let refresh = 1000 / 60;
+  let shortest = 1e3;
+  let gaps = 0;
+  let before = 0;
+  /** Seconds the last frame took to put together. */
+  let busy = 0;
   const atmoState = { focus: new THREE.Vector3(), dawn: 0, snow: 0.7, season: 0.97 };
 
   function frame(now: number): void {
     raf = requestAnimationFrame(frame);
-    if (last && now - last < minFrame) return;
+    if (before && now > before) shortest = Math.min(shortest, now - before);
+    before = now;
+    if (++gaps >= 30) {
+      refresh = shortest;
+      shortest = 1e3;
+      gaps = 0;
+    }
+    // Every, every second or every third refresh, whichever lands at 60 a second or a little above: skipping by the
+    // clock alone gave 48 on a 144 Hz screen and 37 on a 75 Hz one.
+    if (last && now - last + refresh < minFrame) return;
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+    if (last) auto?.tick((now - last) / 1000, busy);
     last = now;
     fps += (1 / Math.max(dt, 1e-3) - fps) * 0.05;
     tick(dt);
+    busy = (performance.now() - now) / 1000;
   }
 
   function tick(dt: number): void {
@@ -1159,6 +1198,7 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
       syncBuildings(view, instant);
       crowd.sync(representative(view.elves, ELF_CAP[stage.quality]), instant);
       syncDeer(view.reindeer);
+      smallShadows();
       if (!!view.badSanta !== santaBad) {
         santaBad = !!view.badSanta;
         const old = santa;
@@ -1251,6 +1291,9 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
     },
     setQuality(q) {
       stage.setQuality(q);
+    },
+    setGraphics(g) {
+      auto?.set(g);
     },
   };
   start();
