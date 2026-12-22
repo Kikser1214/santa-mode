@@ -77,6 +77,9 @@ the van pays, so packing early always wins.
   game for over a second (Rudolph's nose did this). Glow with emissive material and sprites.
 - **Anything parked on a path goes into `PARKED`** (`src/sim/townmap.ts`), so walkers go round it.
   `src/workshop/layout.test.ts` checks every walk between every two pads.
+- **Bright before moody.** The first light of the town was too dark: grey snow, violet haze. In the middle of the screen the snow
+  sits around 145 to 185 of 255, in every month, and only lamps may glow (`bloomThreshold` in `src/workshop/index.ts`).
+  Colour of the season goes into the shadows and the sky, not over the whole picture. The city at night stays dark.
 - **There is always a way out.** No state of the town may leave Santa with nothing to do that helps.
 - **One gift is enough** to sell or save. Never make a player wait for a second one before the next step.
 - **What looks like standing on a pad is standing on it.** The whole square counts, corners too, and the strip in front
@@ -122,6 +125,7 @@ A saved source file reloads the dev page, so test a frozen build: `npx vite buil
 | `tools/towninput.mjs mouse\|keys\|touch` | What does a stranger get in the first 42 seconds? |
 | `tools/townrun.mjs [seed] [rate]` | Does a whole year play through to December? |
 | `tools/townfoes.mjs humbug\|ufo fight\|ignore\|tap` | Do the fights work, and what does ignoring them cost? |
+| `tools/nightkeys.mjs` | In the flight: does a held key steer, whatever the other hand does? |
 | `tools/townbugs.mjs [name]` | Is anything a playtester got stuck on back? |
 | `tools/fullrun.mjs [seed]` | Town, letters, the real Night, Reckoning, year 2: does it all join up? |
 | `tools/film.mjs town\|night out.mp4` | Films the canvas for the website. |

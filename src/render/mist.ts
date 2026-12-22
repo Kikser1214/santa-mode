@@ -36,6 +36,9 @@ export const skyShared = {
   uSkyHigh: { value: new THREE.Color(0.01, 0.02, 0.06) },
 };
 
+/** How much the pools of lamp light on the ground show: full at night, faint under the midnight sun. Written by the atmosphere. */
+export const lampShared = { level: 1 };
+
 /** The glow term, shared with the sky so land and sky meet in the same colour. `d` is a unit view ray. */
 export const HAZE_GLOW_GLSL = /* glsl */ `
 float hazeGlow(vec3 d, vec4 g) {

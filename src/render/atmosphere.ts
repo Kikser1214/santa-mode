@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { CASTER_LAYER } from '../models/caster';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { createRng } from '../core/rng';
-import { lightShared, mistShared, skyShared } from './mist';
+import { lampShared, lightShared, mistShared, skyShared } from './mist';
 import { createAurora, createBackdrop, createSkyDome, createStarField } from './sky';
 import { createSnowfall, snowShared } from './snow';
 import { QUALITY_TIERS } from './stage';
@@ -113,6 +113,9 @@ interface Look {
   mistColor: ColRamp;
   env: NumRamp;
   exposure: NumRamp;
+  /** Only in what shiny things mirror: the lamps of the town around them, and the lit snow under them. */
+  town: NumRamp;
+  bounce: NumRamp;
   /** Split-tone grade, multiplied into shadows and highlights. */
   gradeShadow: ColRamp;
   gradeHigh: ColRamp;
@@ -194,6 +197,8 @@ const CITY: Look = {
   auroraAz: 0,
   auroraLow: colours([0, 0x5cffac]),
   auroraHigh: colours([0, 0xf96fdc]),
+  town: [[0, 0]],
+  bounce: [[0, 0]],
 };
 
 const POLE: Look = {
@@ -258,35 +263,37 @@ const YEAR: Look = {
   sunDisc: [[0.12, 0], [0.21, 0.6], [0.5, 1], [0.71, 1], [0.76, 0]],
   keyAz: [[0, -58], [0.12, -62], [0.21, -78], [0.5, -108], [0.71, -124], [0.8, -122], [0.95, -66], [1, -58]],
   keyEl: [[0, 40], [0.12, 36], [0.21, 24], [0.37, 30], [0.5, 27], [0.62, 24], [0.71, 22], [0.79, 30], [0.95, 42]],
-  keyColor: colours([0, 0xdceaff], [0.12, 0xe8e0ff], [0.21, 0xffbca8], [0.33, 0xffd8ac], [0.5, 0xffd08c], [0.62, 0xffc478], [0.71, 0xff8c44], [0.79, 0xffd2b4], [0.87, 0xb4ccec], [0.95, 0xecf2ff]),
-  key: [[0, 2.5], [0.12, 2.6], [0.21, 3.5], [0.33, 4.0], [0.5, 5.0], [0.62, 4.8], [0.71, 4.6], [0.79, 3.1], [0.87, 0.8], [0.95, 2.4], [1, 2.4]],
-  rimColor: colours([0, 0xa4e4ff], [0.12, 0xb0a0ff], [0.21, 0xffb0d8], [0.5, 0xffe0a0], [0.71, 0xffa050], [0.79, 0xc090ff], [0.87, 0x90b8f0], [0.95, 0x90d8ff]),
-  rim: [[0, 1.3], [0.21, 1.4], [0.5, 1.2], [0.71, 2], [0.79, 1.7], [0.87, 1.1], [0.95, 1.7]],
-  hemiSky: colours([0, 0x6c9cff], [0.12, 0x8496ff], [0.21, 0xa4a4f4], [0.33, 0x9cbcf8], [0.5, 0x98bcff], [0.62, 0x9cb0f8], [0.71, 0x9090e0], [0.79, 0x7c88ec], [0.87, 0x7ea0d8], [0.95, 0x7098ff]),
-  hemiGround: colours([0, 0x4668ac], [0.21, 0xa07cb0], [0.5, 0xb09884], [0.71, 0x8c5c78], [0.79, 0x645ca4], [0.87, 0x5c78a0], [0.95, 0x4c6cb8]),
-  hemi: [[0, 0.95], [0.21, 1.25], [0.5, 1.25], [0.71, 1.2], [0.79, 1.25], [0.87, 1.55], [0.95, 1.05]],
+  keyColor: colours([0, 0xe8f2ff], [0.12, 0xfff4f4], [0.21, 0xffe8dc], [0.33, 0xfff2dc], [0.5, 0xffeabf], [0.62, 0xffe0ac], [0.71, 0xffc48a], [0.79, 0xffe0c8], [0.87, 0xdce8f8], [0.95, 0xf6f8ff]),
+  key: [[0, 3.8], [0.12, 4.3], [0.21, 5.8], [0.33, 6.6], [0.5, 7.4], [0.62, 7.2], [0.71, 7.0], [0.79, 5.2], [0.87, 2.4], [0.95, 2.9], [1, 2.9]],
+  rimColor: colours([0, 0xa4e4ff], [0.12, 0xb8c0ff], [0.21, 0xffd0e0], [0.33, 0xffe8d0], [0.5, 0xffe6b0], [0.71, 0xffb060], [0.79, 0xc8a0ff], [0.87, 0x90b8f0], [0.95, 0x90d8ff]),
+  rim: [[0, 1.7], [0.21, 1.7], [0.5, 1.5], [0.71, 2.2], [0.79, 2.1], [0.87, 1.5], [0.95, 2.1]],
+  hemiSky: colours([0, 0x90b8ff], [0.12, 0x98b8ff], [0.21, 0xa0bcff], [0.33, 0xa0c8ff], [0.5, 0xa4ccff], [0.62, 0xa4c0ff], [0.71, 0xa0a8f4], [0.79, 0x9498f8], [0.87, 0x9cbcec], [0.95, 0x90b4ff]),
+  hemiGround: colours([0, 0x7090d0], [0.21, 0xa8a4d0], [0.5, 0xc8bca8], [0.71, 0xb08c94], [0.79, 0x8c84c0], [0.87, 0x88a0c0], [0.95, 0x7490d8]),
+  hemi: [[0, 1.05], [0.21, 1.15], [0.5, 1.15], [0.71, 1.15], [0.79, 1.15], [0.87, 1.8], [0.95, 0.95]],
   fogDensity: [[0, 0.0014], [0.21, 0.0022], [0.5, 0.002], [0.71, 0.0022], [0.79, 0.0016], [0.87, 0.006], [0.94, 0.0011], [1, 0.0011]],
   fogDim: [[0, 1], [0.21, 0.82], [0.5, 0.72], [0.71, 0.75], [0.87, 1]],
-  mist: [[0, 0], [0.12, 0.001], [0.21, 0.005], [0.33, 0.003], [0.5, 0.0045], [0.62, 0.003], [0.71, 0.003], [0.79, 0.0018], [0.87, 0.005], [0.93, 0]],
+  mist: [[0, 0], [0.12, 0.0004], [0.21, 0.002], [0.33, 0.0012], [0.5, 0.0016], [0.62, 0.0012], [0.71, 0.0014], [0.79, 0.001], [0.87, 0.003], [0.93, 0]],
   mistHeight: [[0, 9], [0.5, 7], [0.87, 20], [0.95, 9]],
   mistColor: colours([0, 0x3c74b0], [0.21, 0xeca8cc], [0.5, 0xffdca0], [0.71, 0xf08850], [0.79, 0x8c68b4], [0.87, 0x6c88b0], [0.95, 0x3c74c0]),
-  env: [[0, 0.55], [0.5, 0.5], [0.87, 0.65], [1, 0.55]],
-  exposure: [[0, 1], [0.21, 0.95], [0.5, 0.9], [0.71, 1.0], [0.79, 1.14], [0.87, 1], [0.95, 1]],
+  env: [[0, 0.95], [0.5, 0.85], [0.87, 1.0], [1, 0.95]],
+  exposure: [[0, 1.06], [0.21, 1.02], [0.5, 0.96], [0.71, 1.02], [0.79, 1.1], [0.87, 1.12], [0.95, 1.04]],
   gradeShadow: colours([0, 0xffffff]),
-  gradeHigh: colours([0, 0xffffff], [0.12, 0xffffff], [0.21, 0xfff0ea], [0.33, 0xfffaee], [0.5, 0xfff9e6], [0.62, 0xfff6e0], [0.71, 0xfff6ea], [0.79, 0xfff4ec], [0.87, 0xffffff]),
+  gradeHigh: colours([0, 0xffffff], [0.12, 0xffffff], [0.21, 0xfffaf6], [0.33, 0xfffcf6], [0.5, 0xfffbf0], [0.62, 0xfff9ec], [0.71, 0xfff8ee], [0.79, 0xfff8f2], [0.87, 0xffffff]),
   snowColor: colours([0, 0xc8dcff, 0.75], [0.21, 0xffe0ec, 0.9], [0.33, 0xfff0e0, 0.9], [0.45, 0xffd070, 1.5], [0.6, 0xffc860, 1.5], [0.71, 0xffc090, 1.0], [0.79, 0xe0ccf0, 0.75], [0.87, 0xd4e0f0, 0.8], [0.95, 0xdce8ff, 0.9]),
   // in summer nothing falls: a few golden motes hang in the midnight sun
   fall: [[0, 0.55], [0.21, 0.35], [0.33, 0.14], [0.45, 0.07], [0.6, 0.07], [0.71, 0.16], [0.79, 0.3], [0.87, 1], [0.93, 0.5], [1, 0.4]],
   fallSpeed: [[0, 1.5], [0.21, 1.1], [0.33, 0.6], [0.45, 0.06], [0.6, 0.06], [0.71, 0.7], [0.87, 3.4], [0.94, 1.1], [1, 1.1]],
   fallWind: [[0, 1], [0.45, 0.35], [0.6, 0.35], [0.79, 1.2], [0.87, 5.5], [0.94, 0.7], [1, 0.7]],
   sparkle: [[0, 1], [0.21, 0.9], [0.5, 1], [0.87, 0.3], [0.95, 1.5]],
-  snowAlbedo: [[0, 0.56], [0.21, 0.62], [0.5, 0.72], [0.71, 0.66], [0.79, 0.58], [0.95, 0.55]],
-  snowDeep: colours([0, 0x2c78ff], [0.21, 0x8c84ff], [0.5, 0x6c9cff], [0.71, 0x7c68e0], [0.79, 0x5a68f4], [0.87, 0x4c88d8], [0.95, 0x3474ff]),
+  snowAlbedo: [[0, 0.73], [0.21, 0.8], [0.5, 0.84], [0.71, 0.8], [0.79, 0.76], [0.87, 0.78], [0.95, 0.68]],
+  snowDeep: colours([0, 0x4c90ff], [0.21, 0x84a0ff], [0.5, 0x84b4ff], [0.71, 0x8c8cf0], [0.79, 0x7484f8], [0.87, 0x70a4e4], [0.95, 0x588cff]),
   melt: [[0, 0], [0.2, 0], [0.33, 0.35], [0.46, 0.85], [0.58, 1], [0.68, 0.8], [0.78, 0.35], [0.86, 0]],
   moss: colours([0.33, 0x7a7a3e], [0.46, 0x4c9434], [0.58, 0x5c9434], [0.7, 0x94502c], [0.8, 0x6a4038]),
   moss2: colours([0.33, 0x948a50], [0.46, 0x8cc048], [0.58, 0xa4b44c], [0.7, 0xc07830], [0.8, 0x80584a]),
   aurora: [[0, 1.9], [0.1, 1.4], [0.18, 0.2], [0.23, 0], [0.89, 0], [0.95, 1.6], [1, 1.6]],
   auroraLow: colours([0, 0x4cffa8], [0.12, 0x5cf0c0], [0.9, 0x50ffc0], [1, 0x58ffb8]),
+  town: [[0, 1.1], [0.12, 0.9], [0.21, 0.5], [0.33, 0.35], [0.5, 0.25], [0.62, 0.35], [0.71, 0.7], [0.79, 1.05], [0.95, 1.4]],
+  bounce: [[0, 1]],
   auroraHigh: colours([0, 0xb060ff], [0.12, 0xe060ff], [0.9, 0xff70d0], [1, 0xff78c8]),
 };
 
@@ -346,10 +353,40 @@ function createOutdoor(stage: Stage, preset: Exclude<AtmospherePreset, 'studio'>
     envAurora.renderOrder = 2;
     envScene.add(envAurora);
   }
+  // what the sky alone leaves out: snow below that throws the light back up, and a town's worth of lamps
+  const envSnow = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 6, 0, Math.PI * 2, Math.PI * 0.515, Math.PI * 0.485), new THREE.MeshBasicMaterial({ side: THREE.BackSide, toneMapped: false, fog: false }));
+  envSnow.renderOrder = 3;
+  const envTown = new THREE.Group();
+  const lampAt = createRng(77);
+  const LAMPS = [0xffb45a, 0xffc87a, 0xffa040, 0xffd090, 0xff5a48, 0x58e08a, 0xffb45a, 0x70b0ff];
+  for (let i = 0; i < 18; i++) {
+    const lamp = new THREE.Mesh(new THREE.CircleGeometry(lampAt.range(0.09, 0.26), 12), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false }));
+    const a = ((i + lampAt.range(0, 0.7)) / 18) * Math.PI * 2;
+    const e = lampAt.range(0.05, 0.42);
+    lamp.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(4.6);
+    lamp.lookAt(0, 0, 0);
+    lamp.renderOrder = 4;
+    lamp.userData.glow = new THREE.Color(LAMPS[i % LAMPS.length]).multiplyScalar(lampAt.range(5, 11));
+    envTown.add(lamp);
+  }
+  envSnow.visible = envTown.visible = false;
+  envScene.add(envSnow, envTown);
+  function dressEnv(look: Look, d: number): void {
+    const town = num(look.town, d);
+    const bounce = num(look.bounce, d);
+    envTown.visible = town > 0;
+    for (const l of envTown.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[]) l.material.color.copy(l.userData.glow as THREE.Color).multiplyScalar(town);
+    envSnow.visible = bounce > 0;
+    const up = Math.max(0, keyDir.y) * key.intensity;
+    envSnow.material.color.copy(key.color).multiplyScalar(up);
+    addScaled(envSnow.material.color, hemi.color, hemi.intensity);
+    envSnow.material.color.multiplyScalar((num(look.snowAlbedo, d) * bounce) / Math.PI);
+  }
   let envRT: THREE.WebGLRenderTarget | null = null;
   let envClock = -9;
   let envAge = 0;
-  function refreshEnv(d: number): void {
+  function refreshEnv(look: Look, d: number): void {
+    dressEnv(look, d);
     const old = envRT;
     envRT = pmrem.fromScene(envScene, 0, 0.1, 10, { size: 128 });
     scene.environment = envRT.texture;
@@ -511,6 +548,7 @@ function createOutdoor(stage: Stage, preset: Exclude<AtmospherePreset, 'studio'>
       lightShared.uFillLow.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity / Math.PI);
 
       scene.environmentIntensity = num(look.env, d);
+      lampShared.level = year ? num(look.town, d) : 1;
       stage.post.exposureBias = num(look.exposure, d);
       col(look.gradeShadow, d, stage.post.shadowBias);
       col(look.gradeHigh, d, stage.post.highlightBias);
@@ -553,7 +591,7 @@ function createOutdoor(stage: Stage, preset: Exclude<AtmospherePreset, 'studio'>
 
       // ---- reflections follow the clock (rarely: it is a few milliseconds)
       envAge += dt;
-      if (envRT === null || Math.abs(d - envClock) > 0.3 || (Math.abs(d - envClock) > (year ? 0.02 : 0.035) && envAge > 1.5)) refreshEnv(d);
+      if (envRT === null || Math.abs(d - envClock) > 0.3 || (Math.abs(d - envClock) > (year ? 0.02 : 0.035) && envAge > 1.5)) refreshEnv(look, d);
       primed = true;
     },
     dispose() {
@@ -569,6 +607,10 @@ function createOutdoor(stage: Stage, preset: Exclude<AtmospherePreset, 'studio'>
       }
       envRT?.dispose();
       pmrem.dispose();
+      for (const m of [envSnow, ...(envTown.children as THREE.Mesh[])]) {
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
+      }
       sky.dispose();
       stars.dispose();
       aurora?.dispose();

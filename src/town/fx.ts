@@ -353,12 +353,12 @@ export class PadView {
     this.sig = sig;
     const c = this.canvas.getContext('2d')!;
     const W = 320;
-    const main = tone === 'gold' ? '#ffcf5c' : tone === 'red' ? '#ff5a68' : '#a9bbdd';
+    const main = tone === 'gold' ? '#ffcf5c' : tone === 'red' ? '#ff5a68' : '#d3dff7';
     c.clearRect(0, 0, W, W);
     c.save();
     c.beginPath();
     c.roundRect(14, 14, W - 28, W - 28, 52);
-    c.fillStyle = tone === 'dim' ? 'rgba(16,26,60,.62)' : 'rgba(12,20,50,.82)';
+    c.fillStyle = tone === 'dim' ? 'rgba(22,34,76,.86)' : 'rgba(12,20,50,.92)';
     c.fill();
     c.clip();
     if (fill > 0) {
@@ -441,6 +441,13 @@ export function createArrows() {
   const flatGeo = new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2);
   const flat = new THREE.Mesh(flatGeo, new THREE.MeshBasicMaterial({ color: 0xffd257, side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
   flat.renderOrder = 6;
+  // a dark rim: yellow alone gets lost on sunlit snow
+  const edge = new THREE.Shape([[0, 3.15], [1.85, 0.46], [0.74, 0.46], [0.74, -1.54], [-0.74, -1.54], [-0.74, 0.46], [-1.85, 0.46]].map(([x, y]) => new THREE.Vector2(x, y)));
+  const rimGeo = new THREE.ShapeGeometry(edge).rotateX(Math.PI / 2);
+  const rim = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: 0x141f4a, side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7 }));
+  rim.position.y = -0.03;
+  rim.renderOrder = 5;
+  flat.add(rim);
   return {
     root: [big, flat] as THREE.Object3D[],
     update(t: number, santa: THREE.Vector3, target: THREE.Vector3 | null, high: number) {
@@ -465,6 +472,8 @@ export function createArrows() {
       head.geometry.dispose();
       stem.geometry.dispose();
       flatGeo.dispose();
+      rimGeo.dispose();
+      rim.material.dispose();
       mat.dispose();
       (flat.material as THREE.Material).dispose();
     },

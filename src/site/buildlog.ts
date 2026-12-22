@@ -22,6 +22,29 @@ export interface BuildLogEntry {
 export const buildlog: BuildLogEntry[] = [
   {
     date: '2026-12-22',
+    order: 'In the flight, sometimes only the mouse steers. Not the keyboard.',
+    title: 'The keys win now',
+    lines: ['A hand resting on the mouse was quietly pulling the other way. Now a key that is held down always steers, and a test holds it down to make sure.'],
+  },
+  {
+    date: '2026-12-22',
+    order: 'The village is too dark. Work on the light and the reflections.',
+    title: 'Somebody found the light switch',
+    lines: [
+      'Snow is white now, every month has its own light, and the lamps only take over when it gets dark.',
+      'The village has a real mirror. Frozen puddles, the wet square and the ice rink reflect whatever stands around them, Santa included.',
+    ],
+    picture: {
+      kind: 'compare',
+      before: '/site/light-1.webp',
+      after: '/site/light-2.webp',
+      beforeLabel: 'Too dark',
+      afterLabel: 'Better',
+      alt: 'The village in January from the same spot, before and after the new light',
+    },
+  },
+  {
+    date: '2026-12-22',
     order: 'It’s good. Now explain it better.',
     title: 'This page, the film and the how-to-play book',
     lines: ['The site was made again to look like the game. Santa reads the explainer himself. The question mark on the title screen opens a short picture book.'],

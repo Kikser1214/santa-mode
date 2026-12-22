@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import type { Vent } from '../../core/model';
 import type { BuildingKind } from '../../core/types';
 import { dropSmallCasters, hasModel, mergeCasters, model } from '../../models';
+import { lampShared } from '../../render';
 import { animate } from './bldanim';
 import { mats } from './kit';
 
@@ -69,6 +70,7 @@ export function createModelBuilding(kind: BuildingKind, level: 1 | 2 | 3): Model
     g.setIndex(idx);
     const mesh = new THREE.Mesh(g, M.pool);
     mesh.name = 'pools';
+    mesh.onBeforeRender = () => M.pool.color.setScalar(lampShared.level);
     mesh.renderOrder = 2;
     root.add(mesh);
     lights.push(mesh);

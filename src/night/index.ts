@@ -1082,6 +1082,7 @@ class NightGame {
       beamHelp: this.act === 'drop' ? 'UFO is stealing a gift!' : this.coal > 0 ? 'UFO is stealing a gift: throw coal!' : 'UFO is stealing a gift: boost!',
       lit: flying ? Math.max(0, this.enemies.litLevel()) : 0,
       storm: flying && f.windWarn > 0 && off > 0.7,
+      deaf: flying && !this.autoOn && this.controls.deaf,
       view: this.cam.mode,
       act: this.act,
       ready,

@@ -167,6 +167,8 @@ export interface HudView {
   beamHelp: string;
   lit: number;
   storm: boolean;
+  /** Key presses do not arrive: the page needs a click first. */
+  deaf: boolean;
   view: string;
   act: Act;
   ready: boolean;
@@ -415,7 +417,10 @@ export class Hud {
     let meter = 0;
     const line = (inner: string) => `<div class="line snh-ink">${inner}</div>`;
     const lesson = v.prompt;
-    if (lesson && lesson.lesson !== 'steer' && lesson.lesson !== 'boost') {
+    if (v.deaf) {
+      cls = 'gold';
+      html = line('<kbd>Click</kbd><span>and your keys work again</span>');
+    } else if (lesson && lesson.lesson !== 'steer' && lesson.lesson !== 'boost') {
       cls = lesson.tone;
       html = line(`<kbd>${lesson.key}</kbd><span>${lesson.text}</span>`);
     } else if (v.beam > 0.04) {

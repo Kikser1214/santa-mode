@@ -417,7 +417,7 @@ export function buildPlaza(R: number, seed: number): THREE.Mesh {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, surface('stone')!);
+  const mesh = new THREE.Mesh(geo, surface('glazed')!);
   mesh.name = 'plaza';
   mesh.receiveShadow = true;
   mesh.castShadow = false;

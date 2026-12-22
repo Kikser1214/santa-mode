@@ -14,6 +14,7 @@
  *               (instance colour is the brightness of glows and bulbs too; 0 leaves the unlit glass)
  */
 import * as THREE from 'three';
+import { glaze } from '../render/mirror';
 import { skyShared } from '../render/mist';
 import { createSnowMaterial } from '../render/snow';
 
@@ -281,18 +282,23 @@ export function surface(name: string): THREE.Material | null {
   const hit = cache.get(name);
   if (hit) return hit;
   let m: THREE.Material | null = null;
-  if ((TEXTURED as readonly string[]).includes(name)) {
-    const o = SETUP[name as Textured];
+  // the cobbles of the plaza: the stone surface under a film of ice
+  const skin = name === 'glazed' ? 'stone' : name;
+  if ((TEXTURED as readonly string[]).includes(skin)) {
+    const o = SETUP[skin as Textured];
     const s = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: o.rough ?? 1, metalness: o.metal ?? 0, envMapIntensity: o.env ?? 1 });
     s.normalScale.set(o.bump, -o.bump); // V runs down in glTF
     pending.push(
-      Promise.all([texture(`${name}_c`, true), texture(`${name}_n`, false), texture(`${name}_r`, false)]).then(([c, n, r]) => {
+      Promise.all([texture(`${skin}_c`, true), texture(`${skin}_n`, false), texture(`${skin}_r`, false)]).then(([c, n, r]) => {
         s.map = c;
         s.normalMap = n;
         s.roughnessMap = r;
         s.needsUpdate = true;
       }),
     );
+    if (name === 'ice') glaze(s, { share: 0.6, blur: 0.5, tilt: 0.3, key: 'ice' });
+    // the painted star and the blown snow stay dry in places
+    if (name === 'glazed') glaze(s, { share: 0.62, blur: 1.15, tilt: 0.26, key: 'plaza', mask: 'icy *= 1.0 - 0.75 * smoothstep(0.55, 0.85, dot(diffuseColor.rgb, vec3(0.3333)));' });
     m = s;
   } else if (name === 'plain') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
   else if (name === 'gold') m = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xf2b441, roughness: 0.24, metalness: 1, envMapIntensity: 1.6 });

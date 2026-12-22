@@ -100,6 +100,20 @@ The key light is the only shadow caster (two cascades fitted to the camera). Mes
   (or every half length for a rut), `update(dt, focus)` once per frame before `stage.render`. They fill up in `fill`
   seconds. Every snow ground reads the map by itself; one trails object at a time.
 
+## Mirror (`mirror.ts`)
+
+The town stands on flat ground, so one real mirror serves all of it. `createMirror(stage)` draws the scene once more from under
+the ground (half size, every other frame, without what is in `mirror.hide`); draw frames with `mirror.around(() => stage.render(dt))`.
+- The snow ground looks into it by itself: frozen puddles on trodden ground (puddles of water in summer) and a dull polish on
+  packed snow, where lamps and signs lie as colour.
+- `glaze(material, { share, blur, key })` makes a standard material mirror too. Used for the plaza (`T_glazed`) and the rink (`T_ice`).
+- Off on `low`: no ice, no second drawing. Costs about half a millisecond on `medium`.
+- It is on only inside `around`. The city has a renderer of its own and must never see this picture.
+- A film that moves the camera must have it in place before the frame starts, or the mirror sees through the old one.
+
+The sky reflections of everything else also know the town in the `YEAR` look: `town` hangs lamps into them, `bounce` lights the
+snow below. `town` dims the pools of lamp light by day as well (`lampShared.level`).
+
 ## Smoke
 
 `createSmoke(max = 600)`: all smoke, steam and breath in one draw call, lit by the key light and the sky.

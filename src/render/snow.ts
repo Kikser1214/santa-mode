@@ -3,6 +3,7 @@
  */
 import * as THREE from 'three';
 import { createRng } from '../core/rng';
+import { MIRROR_GLSL, mirrorShared } from './mirror';
 import { getNoiseTexture, getSnowReliefTexture } from './noise';
 
 // ---------------------------------------------------------------- shared lighting hints
@@ -292,7 +293,7 @@ export function createSnowMaterial(
   };
   mat.onBeforeCompile = (shader) => {
     const { noTrail: _unused, ...shared } = snowShared;
-    Object.assign(shader.uniforms, own, shared);
+    Object.assign(shader.uniforms, own, shared, mirrorShared);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSnowWorld;\nvarying vec3 vSnowLocal;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -325,6 +326,7 @@ uniform vec3 uSnowMoss2;
 uniform float uSnowTime;
 uniform sampler2D uTrailMap;
 uniform vec4 uTrailInfo;
+${thaw ? MIRROR_GLSL : ''}
 vec3 snowHash3(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yxz + 33.33);
@@ -354,6 +356,8 @@ vec2 snowFine = texture2D(uSnowRelief, vec2(snowP.x * 0.6 + snowP.y * 0.8, -snow
 float snowBare = 0.0;   // how much of the ground under it shows
 float snowWet = 0.0;
 float snowPress = 0.0;
+float snowIce = 0.0;     // frozen puddles on the trodden ground of the town
+float snowSheen = 0.0;   // packed snow: a dull polish
 vec2 snowSlope = snowLump * 0.5 + snowFine * 0.3;
 // baked occlusion and dark tints go blue and deep instead of grey
 float snowShade = clamp(dot(diffuseColor.rgb, vec3(0.3333)), 0.0, 1.0);
@@ -398,13 +402,40 @@ diffuseColor.rgb *= mix(vec3(0.84, 0.9, 1.0), vec3(1.0), smoothstep(0.3, 0.7, sn
       diffuseColor.rgb *= 1.0 + 0.16 * t0.g * inside;
     }
   }
+  if (uMirrorOn > 0.5) {
+    float level = 1.0 - smoothstep(0.02, 0.14, abs(vSnowWorld.y));
+    if (level > 0.0) {
+      // streets and yards are painted darker than open snow: that is where boots and runners polish it.
+      // Read from a small copy of the painting, so ice never ends on the straight edge of a street.
+      #ifdef USE_MAP
+        float painted = dot(textureLod(map, vMapUv, 4.6).rgb, vec3(0.3333));
+      #else
+        float painted = snowShade;
+      #endif
+      float trodden = level * smoothstep(0.9, 0.7, painted);
+      snowSheen = trodden;
+      float shore = texture2D(uSnowNoise, snowP * 0.021 + 0.31).r * 0.72 + texture2D(uSnowNoise, snowP * 0.067 + 0.7).r * 0.28 + (trodden - 1.0) * 0.3;
+      snowIce = level * smoothstep(0.532, 0.545, shore);
+      float edge = level * smoothstep(0.505, 0.532, shore) * (1.0 - snowIce);
+      // clear and deep in the middle, milky with frost and air towards the edge, a few white cracks
+      float milk = smoothstep(0.575, 0.535, shore) * 0.7 + 0.2 * texture2D(uSnowNoise, snowP * 0.13).g;
+      float crack = smoothstep(0.02, 0.0, abs(texture2D(uSnowNoise, snowP * 0.05 + 0.13).b - 0.5)) * smoothstep(0.4, 0.6, snowMid.r);
+      vec3 ice = mix(vec3(0.05, 0.19, 0.33), vec3(0.46, 0.7, 0.88), clamp(milk + crack * 0.35, 0.0, 1.0));
+      ice = mix(ice, vec3(0.1, 0.15, 0.18), uSnowMelt * 0.8);   // in summer it is a puddle
+      diffuseColor.rgb = mix(diffuseColor.rgb, ice, snowIce * 0.92);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.99, 1.0), edge * 0.55 * (1.0 - uSnowMelt));
+      snowSlope = mix(snowSlope, snowSlope * 0.1, snowIce);
+      snowPress *= 1.0 - snowIce * 0.8;
+      snowBare *= 1.0 - snowIce;
+    }
+  }
 #else
   snowWet = uSnowMelt * 0.6;
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.93, 1.0), snowWet);
 #endif
 diffuseColor.rgb *= mix(uSnowAlbedo, vec3(1.0), snowBare);`,
       )
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.42, snowWet * 0.8);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.42, snowWet * 0.8), 0.1, snowIce);')
       .replace(
         '#include <normal_fragment_maps>',
         /* glsl */ `#include <normal_fragment_maps>
@@ -433,13 +464,29 @@ normal = normalize(normal + (viewMatrix * vec4(snowSlope.x, 0.0, snowSlope.y, 0.
         /* glsl */ `#include <lights_fragment_end>
 {
   vec3 viewDirW = normalize(cameraPosition - vSnowWorld);
-  float snowOn = 1.0 - snowBare;
+  float snowOn = (1.0 - snowBare) * (1.0 - snowIce);
   float direct = dot(reflectedLight.directDiffuse, vec3(0.3333)) / max(dot(diffuseColor.rgb, vec3(0.3333)), 0.02);
   // light that went in somewhere else and comes out blue: fills the shade, the prints and the dark creases
   float grazing = 1.0 - saturate(dot(normal, geometryViewDir));
   float through = (0.34 * exp(-direct * 5.0) + 0.3 * grazing * grazing * grazing) * (0.75 + 0.5 * (1.0 - snowShade)) + snowPress * 0.12;
   reflectedLight.indirectDiffuse += uSnowDeep * uSnowAlbedo * (through * snowOn);
-  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.35));   // wet ground shines, it does not burn
+  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.35 + 1.4 * snowIce));   // wet ground shines, it does not burn
+  #ifdef SNOW_GROUND
+    if (uMirrorOn > 0.5) {
+      float facing = dot(normal, geometryViewDir);
+      if (snowSheen > 0.01) {
+        // lamps and signs smeared over the packed snow: reads as their light lying on it
+        vec3 smear = mirrorAt(vSnowWorld, snowSlope * 0.5, 4.5);
+        reflectedLight.indirectSpecular += smear * (snowSheen * (1.0 - snowIce) * (0.1 + 0.2 * snowWet + 0.3 * pow(1.0 - saturate(facing), 3.0)));
+      }
+      if (snowIce > 0.01) {
+        reflectedLight.directDiffuse *= 1.0 - 0.3 * snowIce;
+        reflectedLight.indirectDiffuse *= 1.0 - 0.3 * snowIce;
+        vec3 clear = mirrorAt(vSnowWorld, snowSlope * 1.2, 0.35);
+        reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, clear * vec3(0.84, 1.0, 1.16) * mirrorShare(facing, 0.72), snowIce);
+      }
+    }
+  #endif
   // crystals sized to stay around a pixel or two at any distance, lit only by direct light
   float lod = log2(max(snowDist, 0.5) * 0.9);
   float l0 = floor(lod);

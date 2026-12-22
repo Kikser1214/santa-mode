@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { casterMesh, isCaster, mergeCasters, materialTime, model, parts } from '../../models';
-import { createLightPools } from '../../render';
+import { createLightPools, lampShared } from '../../render';
 
 export const PI = Math.PI;
 export const TAU = Math.PI * 2;
@@ -128,7 +128,11 @@ export class Batch {
       root.add(mesh);
     }
     mergeCasters(root); // one shadow for all of it
-    if (this.pools.length) root.add(createLightPools(this.pools.map((p) => ({ x: p.x, y: p.y, z: p.z, radius: p.radius, color: p.color, intensity: p.intensity * 1.6 }))));
+    if (this.pools.length) {
+      const pools = createLightPools(this.pools.map((p) => ({ x: p.x, y: p.y, z: p.z, radius: p.radius, color: p.color, intensity: p.intensity * 1.6 })));
+      pools.onBeforeRender = () => (pools.material as THREE.MeshBasicMaterial).color.setScalar(lampShared.level);
+      root.add(pools);
+    }
     return root;
   }
 }

@@ -13,6 +13,17 @@ await o.page.evaluate(([yaw, pitch, dist, ty, tz]) => {
   const draw = st.render.bind(st);
   F.cam = { at: F.orbit([0, ty, tz], yaw, pitch, dist), to: [0, ty, tz], fov: 42 };
   st.post.grain = 0;
+  // the ground mirror looks through the camera before the frame is drawn: ours has to be in place by then
+  const settle = st.camera.updateMatrixWorld.bind(st.camera);
+  let placing = false;
+  st.camera.updateMatrixWorld = (force) => {
+    if (!placing) {
+      placing = true;
+      F.place(st.camera, F.cam);
+      placing = false;
+    }
+    settle(force);
+  };
   st.render = (dt) => (F.place(st.camera, F.cam), draw(dt));
 }, CAM);
 await o.step(1000 / 30, 100);

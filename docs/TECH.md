@@ -74,7 +74,7 @@ figures and a miniature set shot with real lenses: chunky, slightly exaggerated 
 readable silhouettes, soft bevelled shapes, rich materials. Stylised, never low-poly-flat and
 never attempting photoreal. It must look expensive in a 20-second clip.
 
-- **Light is the look.** Cold blue night against warm light: glowing windows, string lights,
+- **Light is the look.** The town is bright, the city is night. Cold blue against warm light: glowing windows, string lights,
   lanterns, Rudolph's nose. Emissive detail everywhere it makes sense. Snow on every top surface.
 - **Palette.** Night `#0b1430`, deep blue `#1a2550`, snow `#dfe9f5` (blue in shadow), Santa red
   `#c2182b`, gold `#f2b441`, pine `#1e4d3a`, warm window `#ffc46b`. The trenches bring neon:

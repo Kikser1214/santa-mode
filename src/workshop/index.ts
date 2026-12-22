@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import type { Animated, Vent } from '../core/model';
 import { createRng } from '../core/rng';
 import { BUILDING_KINDS, type BuildingKind, type ElfRole } from '../core/types';
-import { createAtmosphere, createGlowSprite, createLightPools, createStage, createTrails, createVents, type Quality, type Stage, type Trails } from '../render';
+import { createAtmosphere, createGlowSprite, createLightPools, createMirror, createStage, createTrails, createVents, type Quality, type Stage, type Trails } from '../render';
 import { type GiantTree, fuseStatics, createBuilding, createDecor, createNorthPoleBase, setShadowDetail, type WorkshopBuilding } from '../assets/northpole';
 import { createDrone, createMrsClaus } from '../assets/cast';
 import { createSanta, createReindeer, createSleighTeam } from '../assets/hero';
@@ -190,7 +190,14 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
   camera.fov = 42;
   camera.updateProjectionMatrix();
   const atmo = createAtmosphere(stage, 'north-pole');
-  stage.post.vignette = 0.5;
+  stage.post.vignette = 0.22;
+  // sunlit snow is white, not a lamp: only real lights may glow here
+  stage.post.bloomThreshold = 1.55;
+  stage.post.contrast = 1.12;
+  stage.post.saturation = 1.14;
+  const mirror = createMirror(stage);
+  const flakes = scene.getObjectByName('snowfall');
+  if (flakes) mirror.hide.push(flakes);
 
   const world = new THREE.Group();
   world.name = 'workshop-town';
@@ -199,6 +206,8 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
   // ---------------------------------------------------------------- the base and set dressing
   const base = createNorthPoleBase({ seed: 1 });
   world.add(base.root);
+  // the ground cannot stand in its own mirror, and nobody would find the mountains in a puddle
+  for (const n of ['terrain', 'plaza', 'mountains', 'pines', 'track', 'ice', 'light-pools', 'train-light']) base.root.traverse((o) => o.name === n && mirror.hide.push(o));
   // whatever smokes or moves out there
   type Train = NonNullable<PlayKit['train']>;
   const land = base as typeof base & { train?: Partial<Train>; vents?: Vent[]; update?(dt: number, t: number): void; setSeason?(k: number): void };
@@ -1067,7 +1076,7 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
 
     if (!driver) updateHover(t);
     for (const cb of frameCbs) cb(dt, t);
-    stage.render(dt);
+    mirror.around(() => stage.render(dt));
   }
 
   function start(): void {
@@ -1116,7 +1125,7 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
             o.frustumCulled = false;
           }
         });
-        stage.render(0);
+        mirror.around(() => stage.render(0));
       } finally {
         for (const o of hidden) o.visible = false;
         for (const o of culled) o.frustumCulled = true;
@@ -1233,6 +1242,7 @@ export function createWorkshopScene(container: HTMLElement, opts: WorkshopOption
       highlight.material.dispose();
       (motes.obj.material as THREE.Material).dispose();
       scene.remove(world);
+      mirror.dispose();
       atmo.dispose();
       stage.dispose();
     },
