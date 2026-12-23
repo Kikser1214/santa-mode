@@ -52,6 +52,8 @@ describe('the links go where they say', () => {
   });
   it('tells README readers the same about the coin', () => {
     const readme = readFileSync('README.md', 'utf8');
+    expect(readme).toContain('$' + links.ticker);
+    expect(renderPage().split('$' + links.ticker).length - 1).toBe(2);
     if (links.contractAddress) {
       expect(readme).toContain(links.contractAddress);
       expect(readme).not.toMatch(/not out yet/);

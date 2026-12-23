@@ -36,7 +36,7 @@ const social = () =>
 /** The coin's address on the first screen. Nothing until links.ts has the real one. */
 const coin = () => {
   const a = links.contractAddress && esc(links.contractAddress);
-  return a ? `<div class="coin"><span class="coin__k">Contract address</span><code>${a}</code><span class="coin__b"><button type="button" data-copy="${a}">Copy</button><a href="${esc(pumpFun(links.contractAddress!))}" rel="noopener">See it on pump.fun</a></span></div>` : '';
+  return a ? `<div class="coin"><span class="coin__k"><b>$${esc(links.ticker)}</b> Contract address</span><code>${a}</code><span class="coin__b"><button type="button" data-copy="${a}">Copy</button><a href="${esc(pumpFun(links.contractAddress!))}" rel="noopener">See it on pump.fun</a></span></div>` : '';
 };
 
 /** A bank of snow in the colour of the next section, drawn over the bottom edge of this one. */
@@ -302,7 +302,7 @@ function footer() {
       ${logo()}
       <p class="end__p">Somebody has to get coal.</p>
       ${btn('red huge', PLAY, 'Play now')}
-      <dl class="slots">${slot('Contract', links.contractAddress, false)}${links.contractAddress ? slot('pump.fun', pumpFun(links.contractAddress), true, 'The coin’s page') : ''}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}${slot('All the code', links.github, true)}</dl>
+      <dl class="slots"><div><dt>Ticker</dt><dd>$${esc(links.ticker)}</dd></div>${slot('Contract', links.contractAddress, false)}${links.contractAddress ? slot('pump.fun', pumpFun(links.contractAddress), true, 'The coin’s page') : ''}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}${slot('All the code', links.github, true)}</dl>
       <p class="slots__n">${links.contractAddress ? 'This page is the only place to copy the address from.' : 'There is no coin address yet. If somebody sends you one, it is fake. The real one will be on this page.'}</p>
       <div class="legal">
         <p><b class="adult">18+</b> Santa Mode is a parody for adults. Every character is made up; no real people or projects are shown.</p>

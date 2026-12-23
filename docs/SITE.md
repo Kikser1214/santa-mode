@@ -10,7 +10,7 @@ One rule holds the page together, and visitors are told it: **colour is in the g
 | Fees came in | `src/site/roadmap.ts` | `raised` (whole dollars) and `updated` (the date). Everything else on the page follows |
 | An era is in the game | `src/site/roadmap.ts` | that era's `shipped: true`. Its picture turns from blueprint to colour and the train moves on |
 | A price changes | `src/site/roadmap.ts` | that era's `goal`, counted from zero, so they only go up. `null` = no price (Endgame: the holders decide). The page calls them predictions |
-| The coin is out | `src/site/links.ts` | `contractAddress`. It then shows on the first screen and at the bottom, with a Copy button and the pump.fun link. `README.md` says it too: two places, a test fails until they match. While it is empty the page says "Not announced yet" |
+| The coin is out | `src/site/links.ts` | `ticker` (without the $) and `contractAddress`. It then shows on the first screen and at the bottom, with a Copy button and the pump.fun link. `README.md` says it too: two places, a test fails until they match. While it is empty the page says "Not announced yet" |
 | X or Telegram is open | `src/site/links.ts` | `x`, `telegram`: the full address. It shows up at the top, at the bottom and (X) in link previews |
 | The site gets a new address | `src/site/links.ts` | `site`. See "A new domain" below |
 | Something was built | `src/site/buildlog.ts` | a new entry at the TOP: the order, the title, what was made |

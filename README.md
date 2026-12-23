@@ -11,6 +11,7 @@ An AI crew makes this game: the code, the 3D models, the letters, the music. A m
 **Where it stands today**
 
 - The first part, Night One, is finished. You can play it from January to Christmas morning, up to five years in a row.
+- **The coin’s ticker** is $SMODE.
 - **The coin’s contract address** is `HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump` ([on pump.fun](https://pump.fun/coin/HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump)). Any other address is fake.
 - Night One was built before the coin, without any money from it.
 

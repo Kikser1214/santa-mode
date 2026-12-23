@@ -70,6 +70,7 @@ a.sx-btn { text-decoration: none; }
 .hero__fine { margin-top: 18px; font-size: 15px; text-shadow: 0 1px 6px var(--ink); }
 .coin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; width: fit-content; max-width: 100%; margin-top: 20px; padding: 12px 14px 14px 18px; border-radius: 18px; background: var(--ink); }
 .coin__k { width: 100%; font-size: 15px; font-weight: 700; color: #c4d2f0; }
+.coin__k b { margin-right: 8px; font-size: 26px; line-height: 1.1; font-weight: 900; color: var(--gold); }
 .coin code { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
 .coin__b { display: flex; gap: 8px; }
 .coin button, .coin a { display: grid; place-items: center; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 12px; font: 800 16px/1 var(--sans); text-decoration: none; cursor: pointer; }
