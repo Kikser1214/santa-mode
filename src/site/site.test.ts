@@ -4,10 +4,22 @@ import { BADGES } from '../sim';
 import { BAL, TOWN } from '../sim/config';
 import { letterOffer } from '../sim/inbox';
 import { DEMO_LETTERS, outcome } from './letters';
+import { renderPage } from './page';
 import { computeRoadmap } from './progress';
 import { roadmap } from './roadmap';
 import { CHOOSE } from './demos';
 import { stats } from './stats';
+
+describe('the page can be read without a browser', () => {
+  // This file runs in Node, where there is no document: the same place the build writes the text into index.html.
+  it('has every era, every letter and no holes', () => {
+    const plain = renderPage().replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    for (const e of roadmap.eras) for (const s of [e.name, e.tagline, e.pitch, ...e.ships]) expect(plain).toContain(s);
+    for (const l of DEMO_LETTERS) expect(plain).toContain(l.text);
+    expect(plain).toContain('Will the coin make me money?');
+    expect(plain).not.toMatch(/undefined|NaN|\[object/);
+  });
+});
 
 describe('the site says what the game does', () => {
   it('shows real letters with their real rewards', () => {

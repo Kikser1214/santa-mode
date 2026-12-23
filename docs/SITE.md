@@ -14,6 +14,8 @@ One rule holds the page together, and visitors are told it: **colour is in the g
 | Something was built | `src/site/buildlog.ts` | a new entry at the TOP: the order, the title, what was made |
 | Before a release | `node tools/sitestats.mjs` | counts the real numbers (code, models, letters, tests) into `src/site/stats.ts` |
 
+The rest of the words are in `src/site/page.ts`. `src/site/main.ts` is only what moves.
+
 Nothing on the page reads a blockchain. An era starts when the fund reaches its target.
 
 See a state before it is real: `/?raised=43000`, `/?shipped=1`, or both.
@@ -23,6 +25,12 @@ See a state before it is real: `/?raised=43000`, `/?shipped=1`, or both.
 - Only claim what is in the game. `src/site/site.test.ts` checks the demo letters, rewards and counts against the game's own rules.
 - No price talk, no promise of profit, no dates for eras.
 - Build log orders are short and anonymous.
+
+## Readable without scripts
+
+`npm run build` writes the whole text of `page.ts` into `index.html` (see `readablePage` in `vite.config.ts`), so Google, AI
+tools and link readers see all of it, and the page shows up before the scripts arrive. `page.ts` must therefore never touch
+`document` or `window`. The dev server and `?raised=` links draw the same text in the browser instead.
 
 ## Pictures and films
 

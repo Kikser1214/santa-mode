@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, runnerImport, type Plugin } from 'vite';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,8 +23,24 @@ const zipModels = () => {
   };
 };
 
+/** Write the website's text into index.html, so it can be read without running a script (Google, AI tools, link readers). */
+const readablePage = (): Plugin => ({
+  name: 'readable-page',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    async handler(html, ctx) {
+      if (!ctx.path.endsWith('/index.html')) return;
+      const slot = '<div id="site"></div>';
+      if (!html.includes(slot)) throw new Error('index.html: the empty #site box is gone, the text has nowhere to go');
+      const { module } = await runnerImport<typeof import('./src/site/page')>(fileURLToPath(new URL('./src/site/page.ts', import.meta.url)));
+      return html.replace(slot, () => `<div id="site">${module.renderPage()}</div>`);
+    },
+  },
+});
+
 export default defineConfig({
-  plugins: [zipModels()],
+  plugins: [readablePage(), zipModels()],
   server: { port: 5190, strictPort: true, host: '127.0.0.1' },
   build: {
     target: 'es2022',
