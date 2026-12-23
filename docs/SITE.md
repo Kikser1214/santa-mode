@@ -10,7 +10,9 @@ One rule holds the page together, and visitors are told it: **colour is in the g
 | Fees came in | `src/site/roadmap.ts` | `raised` (whole dollars) and `updated` (the date). Everything else on the page follows |
 | An era is in the game | `src/site/roadmap.ts` | that era's `shipped: true`. Its picture turns from blueprint to colour and the train moves on |
 | The real targets are decided | `src/site/roadmap.ts` | each era's `goal`, then `goalsFinal: true`. The "targets are placeholders" note goes away |
-| The coin is out | `src/site/links.ts` | `contractAddress`, `x`, `telegram` (`github` is filled in). Empty ones say "Not announced yet" |
+| The coin is out | `src/site/links.ts` | `contractAddress`. While it is empty the page says "Not announced yet" |
+| X or Telegram is open | `src/site/links.ts` | `x`, `telegram`: the full address. It shows up at the top, at the bottom and (X) in link previews |
+| The site gets a new address | `src/site/links.ts` | `site`. See "A new domain" below |
 | Something was built | `src/site/buildlog.ts` | a new entry at the TOP: the order, the title, what was made |
 | Before a release | `node tools/sitestats.mjs` | counts the real numbers (code, models, letters, tests) into `src/site/stats.ts` |
 
@@ -51,5 +53,12 @@ Change the script only when you must: a new take costs characters, and the film 
 
 ## Where it lives
 
-- Vercel builds and publishes https://santa-mode.vercel.app by itself after every push to `main` on GitHub. A push is a release.
-- If the site gets its own domain, change the address at the top of `index.html` (link previews) and in `README.md`.
+- Vercel builds and publishes https://santamode.fun (and the older santa-mode.vercel.app) by itself after every push to `main` on GitHub. A push is a release.
+- The domain is registered at Namecheap; its DNS there points to Vercel (two A records for `@`, a CNAME for `www`, which forwards to the bare name).
+
+### A new domain
+
+1. Vercel, project santa-mode, Settings, Domains: add the domain. If it was bought somewhere else, put the DNS records Vercel shows there.
+2. `src/site/links.ts`: `site`. Link previews and the search address follow it.
+3. `README.md`: the three addresses at the top (a test fails until they match), and the website field on the GitHub page.
+4. Saves live in the player's browser **per address**. People who played on the old address start fresh on the new one.

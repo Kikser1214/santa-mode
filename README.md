@@ -2,7 +2,7 @@
 
 **The Santa game that builds itself.** Run the North Pole for a year, then deliver everything you promised in one night. It is free, runs in a browser, and is not for children.
 
-**[Play it now](https://santa-mode.vercel.app/play.html)** · [Website](https://santa-mode.vercel.app/) · [The 72-second explainer film](https://santa-mode.vercel.app/media/explained.mp4)
+**[Play it now](https://santamode.fun/play.html)** · [Website](https://santamode.fun/) · [The 72-second explainer film](https://santamode.fun/media/explained.mp4)
 
 ![The town goes up month by month, from empty snow to a lit Christmas town](docs/media/builds-itself.webp)
 

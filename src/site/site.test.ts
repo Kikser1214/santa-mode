@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { LETTERS } from '../data/letters';
 import { BADGES } from '../sim';
 import { BAL, TOWN } from '../sim/config';
@@ -24,8 +25,15 @@ describe('the page can be read without a browser', () => {
 
 describe('the links go where they say', () => {
   it('has whole, clean addresses', () => {
+    expect(links.site).toMatch(/^https:\/\/[a-z0-9.-]+$/);
     if (links.x) expect(links.x).toMatch(/^https:\/\/x\.com\/\w{1,15}$/);
     if (links.telegram) expect(links.telegram).toMatch(/^https:\/\/t\.me\/[\w+]+$/);
+  });
+  it('sends README readers to the same address', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    const ours = [...readme.matchAll(/https:\/\/[^\s)]+?(?=\/(?:play\.html|media\/|\)))/g)].map((m) => m[0]);
+    expect(ours.length).toBeGreaterThan(1);
+    expect(new Set(ours)).toEqual(new Set([links.site]));
   });
   it('shows X at the top as soon as it is filled in, and not before', () => {
     const was = links.x;

@@ -24,13 +24,13 @@ const zipModels = () => {
   };
 };
 
-/** The X account in link previews, once there is one in src/site/links.ts. */
+/** The web address in index.html, and the X account in link previews once there is one. Both come from src/site/links.ts. */
 const siteAddress = (): Plugin => ({
   name: 'site-address',
   transformIndexHtml: {
     order: 'pre',
     handler: (html) => ({
-      html,
+      html: html.replaceAll('{{site}}', links.site),
       tags: links.x && html.includes('twitter:card') ? [{ tag: 'meta', attrs: { name: 'twitter:site', content: '@' + links.x.split('/').pop() }, injectTo: 'head' as const }] : [],
     }),
   },
