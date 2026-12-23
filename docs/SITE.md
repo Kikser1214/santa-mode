@@ -61,4 +61,5 @@ Change the script only when you must: a new take costs characters, and the film 
 1. Vercel, project santa-mode, Settings, Domains: add the domain. If it was bought somewhere else, put the DNS records Vercel shows there.
 2. `src/site/links.ts`: `site`. Link previews and the search address follow it.
 3. `README.md`: the three addresses at the top (a test fails until they match), and the website field on the GitHub page.
-4. Saves live in the player's browser **per address**. People who played on the old address start fresh on the new one.
+4. Films with the address in the picture: `node tools/film/trailer.mjs` draws it from `links.ts`.
+5. Saves live in the player's browser **per address**. People who played on the old address start fresh on the new one.

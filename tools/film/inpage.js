@@ -56,6 +56,35 @@ window.F = {
   },
   /** Santa's dog is lovely, but he stands in front of everything. */
   dog(p, on = false) { const d = p.kit.stage.scene.getObjectByName('dog'); if (d) d.visible = on; },
+  /** Santa without the red shape that shows through walls. */
+  solid(p) { p.santa.root.traverse((o) => { if (o.isMesh && o.material.color?.getHex() === 0xff4a5c && o.material.depthWrite === false) o.visible = false; }); },
+  /** A see-through picture standing in the scene, w metres wide, behind whatever is nearer. Built from the classes the scene already uses. */
+  async card(p, url, w, h, color = 0xffffff) {
+    const im = new Image();
+    im.src = url;
+    await im.decode();
+    let mesh, map, basic;
+    p.kit.stage.scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.constructor.name) mesh ??= o; for (const m of [o.material].flat()) if (m) { if (m.map?.isTexture && !m.map.isDataTexture && !m.map.isCanvasTexture) map ??= m.map; if (m.isMeshBasicMaterial) basic ??= m; } });
+    const Mesh = Object.getPrototypeOf(mesh).constructor;
+    let G = mesh.geometry;
+    while (Object.getPrototypeOf(Object.getPrototypeOf(G)).isBufferGeometry) G = Object.getPrototypeOf(G);
+    let B = Object.getPrototypeOf(mesh.geometry.attributes.position);
+    const Attr = (Object.getPrototypeOf(B).isBufferAttribute ? Object.getPrototypeOf(B) : B).constructor;
+    const g = new mesh.geometry.constructor();
+    for (const k of Object.keys(g.attributes)) g.deleteAttribute(k);
+    g.setAttribute('position', new Attr(new Float32Array([-w / 2, 0, 0, w / 2, 0, 0, w / 2, h, 0, -w / 2, h, 0]), 3));
+    g.setAttribute('normal', new Attr(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+    g.setAttribute('uv', new Attr(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    const tx = new (Object.getPrototypeOf(map).constructor)(im);
+    tx.colorSpace = 'srgb';
+    tx.needsUpdate = true;
+    const m = new basic.constructor({ map: tx, color, transparent: false, alphaTest: 0.5, fog: false, toneMapped: true, side: 2 });
+    const c = new Mesh(g, m);
+    c.frustumCulled = false;
+    p.kit.stage.scene.add(c);
+    return c;
+  },
   css(text) {
     const el = document.createElement('style');
     el.textContent = text;

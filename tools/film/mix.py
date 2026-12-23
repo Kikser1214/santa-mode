@@ -3,7 +3,7 @@ import json, re, subprocess, sys
 import numpy as np
 plan = json.load(open(sys.argv[1]))
 SR, LEN = 48000, plan['len']
-N = int(SR * LEN)
+N, LOUD = int(SR * LEN), plan.get('lufs', -16)
 def load(path, raw):
     fmt = ['-f', 'f32le', '-ar', str(SR), '-ac', '2'] if raw else []
     b = subprocess.run(['ffmpeg', '-v', 'error', *fmt, '-i', path, *(plan['voiceFilter'] if not raw else []), '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-'], capture_output=True, check=True).stdout
@@ -50,8 +50,8 @@ for _ in range(5):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', raw, '-af', f'aresample=192000,alimiter=limit={db(-2.2):.4f}:attack=3:release=60:level=disabled,aresample={SR}', '-c:a', 'pcm_s24le', sys.argv[2]], check=True)
     log = subprocess.run(['ffmpeg', '-hide_banner', '-i', sys.argv[2], '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
     I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', log)[-1]); P = float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', log)[-1])
-    if abs(I + 16) < 0.15: break
-    gain += -16 - I
+    if abs(I - LOUD) < 0.15: break
+    gain += LOUD - I
 for n, b in (('voice', voice * db(plan['voiceLevel'])), ('music', music), ('fx', fx)):
     print(n, 'rms', ' '.join(f'{20 * np.log10(rms(b[i * SR * 6:(i + 1) * SR * 6])):.0f}' for i in range(int(LEN // 6))))
 print(f'mix {I} LUFS, true peak {P} dB, gain {gain:.1f}')

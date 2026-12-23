@@ -320,6 +320,106 @@ export const SCENES = {
   'x-drop': { ...FILM, ...FLY, sec: 2.4, pre: 4.75, init: fly },
   'x-saucer': { ...FILM, ...FLY, sec: 3.4, pre: 28, args: { left: 12, ufo: -3 }, init: fly },
   'x-sunrise': { ...FILM, ...FLY, sec: 2.4, pre: 24.2, args: { left: 14 }, init: fly },
+  // -------------------------------------------------- the trailer for X (tools/film/trailer.mjs)
+  // the good old days: sunglasses, a full town, money from the sky
+  't-rich': {
+    ...FILM, url: TOWN, sec: 3.2, pre: 3,
+    init() {
+      F.santa = true;
+      const p = F.hands();
+      F.town(p, { buildings: F.FULL, elves: { crafter: 12, snitch: 3, handler: 4 }, reindeer: 8, month: 11, spirit: 120, heat: 70, town: { t: 230, sleigh: 60 } });
+      p.pos.set(2.6, 0, 17);
+      p.makeSanta();
+      let k = 0;
+      window.__each = (t) => {
+        F.dog(p);
+        p.month = 11.7;
+        p.yaw = 0.1 + 0.22 * Math.sin(t * 7);
+        while (k < (t + 3) * 14) { k++; const a = k * 2.4; p.fx.burst(p.pos.clone().set(2.6 + Math.sin(a) * (4 + (k % 6)), 8 + (k % 4), 10.5 + Math.cos(a) * 2.5), 5, [0xffc83d, 0xffe07a, 0x35c46a], { speed: 3, up: 5, size: 0.42, life: 1.3 }); }
+        const c = [2.4, 3.7, 17];
+        F.cam = { at: F.orbit(c, F.lerp(-0.12, 0.1, t / 3.2), 0.04, F.lerp(10.2, 8.2, F.ramp(t, 0, 3.2))), to: c, fov: 44 };
+      };
+    },
+  },
+  // the bear market comes over the mountains (needs bear.png next to the build: trailer.mjs puts it there)
+  't-bear': {
+    ...FILM, url: TOWN, sec: 2.6, pre: 3,
+    async init() {
+      F.santa = true;
+      const p = F.hands();
+      F.town(p, { buildings: { ...F.FULL, lounge: 0 }, elves: { crafter: 12, snitch: 3, handler: 4 }, reindeer: 8, month: 11, spirit: 120, heat: 70, town: { t: 230, sleigh: 60 } });
+      p.pos.set(9, 0, 16);
+      p.makeSanta();
+      const bear = await F.card(p, 'bear.png', 150, 150, 0xd8b8c8);
+      window.__each = (t) => {
+        F.dog(p);
+        p.month = 11.7;
+        p.yaw = 0.2 + (Math.PI - 0.4) * F.ramp(t, 0.75, 1.15);
+        const up = F.ramp(t, 0.1, 1.25);
+        const s = F.ramp(t, 0.1, 0.3) * 0.12 + (t > 1.2 ? 0.55 * Math.exp(-(t - 1.2) * 1.5) : 0);
+        bear.position.set(46, F.lerp(-160, -44, up) + Math.sin(t * 9) * 1.2, -150);
+        bear.rotation.z = Math.sin(t * 5) * 0.03;
+        const c = [9 + Math.sin(t * 61) * s * 0.4, 9.5 + Math.cos(t * 73) * s * 0.4, 6];
+        F.cam = { at: F.orbit(c, F.lerp(-0.16, -0.12, t / 2.6), 0.01, F.lerp(30, 27, t / 2.6)), to: c, fov: 50 };
+      };
+    },
+  },
+  // the workshop goes on margin, and then it is gone (at 2.0)
+  't-boom': {
+    ...FILM, url: TOWN, sec: 3.6, pre: 3,
+    init() {
+      F.santa = true;
+      const p = F.hands();
+      F.town(p, { buildings: { ...F.GROWN, workshop: 3 }, elves: { crafter: 5 }, month: 1, spirit: 60, town: { t: 28, bench: 6 } });
+      p.pos.set(-10.6, 0, -14.5);
+      const V = (x, y, z) => p.pos.clone().set(x, y, z);
+      const go = F.cues([
+        [2.0, () => { for (let i = 0; i < 9; i++) p.fx.burst(V(-21 + (i % 3) * 5 - 5, 0.5 + ((i / 3) | 0) * 1.5, -27 + ((i / 3) | 0) * 3), 34, [0xffffff, 0xff7a2a, 0xffc83d, 0xe0283d, 0x7a4a24], { speed: 13, up: 9, size: 0.7, life: 1.3 }); }],
+        [2.06, () => { p.s.buildings.workshop = 0; p.s.elves.crafter = 0; p.s.town.bench = 0; p.viewChanged(); }],
+      ]);
+      F.solid(p); const wild = p.kit.stage.scene.getObjectByName('wildlife'); if (wild) wild.visible = false;
+      window.__each = (t) => {
+        F.dog(p);
+        go(t);
+        p.yaw = Math.PI - 0.5 + 3.3 * F.ramp(t, 2.7, 3.15);
+        const s = t > 2 ? Math.exp(-(t - 2) * 4) * 0.5 : 0;
+        const c = [-18 + Math.sin(t * 70) * s, 5 + Math.cos(t * 83) * s, -24];
+        F.cam = { at: F.orbit(c, F.lerp(0.34, 0.22, t / 3.6), 0.16, F.lerp(27, 23, F.ramp(t, 0, 2))), to: c, fov: 42 };
+      };
+    },
+  },
+  // the elves find out what a meme is worth
+  't-strike': {
+    ...FILM, url: TOWN, sec: 3.8, pre: 9,
+    init() {
+      const p = F.hands();
+      F.town(p, { buildings: F.GROWN, elves: { crafter: 11, snitch: 3, handler: 3 }, reindeer: 4, month: 9, spirit: 40, strike: 3, town: { t: 200 } });
+      p.kit.spawnAt = p.pos.clone().set(0, 0, 16);
+      p.viewChanged();
+      window.__each = (t) => {
+        F.dog(p);
+        const c = [0, 2.6, 9];
+        F.cam = { at: F.orbit(c, F.lerp(-0.16, 0.06, t / 3.8), 0.1, F.lerp(15, 12, t / 3.8)), to: c, fov: 42 };
+      };
+    },
+  },
+  // everything he has left, close up
+  't-hat': {
+    ...FILM, url: TOWN, sec: 3, pre: 2.2,
+    init() {
+      F.santa = true;
+      const p = F.hands();
+      F.town(p, { month: 0, spirit: 10 });
+      p.pos.set(-13, 0, -23);
+      p.kit.baba(false);
+      window.__each = (t) => {
+        F.dog(p);
+        p.yaw = 0.18;
+        const c = F.lerp([-12.9, 3.9, -23], [-12.9, 4.15, -23], F.ramp(t, 0.3, 1.6));
+        F.cam = { at: F.orbit(c, 0.2, F.lerp(0.04, 0.12, F.ramp(t, 0.3, 1.6)), F.lerp(8.4, 5.6, F.ramp(t, 0.2, 1.8))), to: c, fov: 40 };
+      };
+    },
+  },
   // the last look
   'x-end': {
     ...FILM, url: TOWN, sec: 5.4, pre: 2,

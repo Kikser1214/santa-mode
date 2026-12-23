@@ -165,10 +165,10 @@ export function flags(argv = process.argv.slice(2)) {
 }
 
 /** Final encode for the web, two passes, to a size in MB. `audio` = extra input to take the sound from. */
-export async function encode(src, out, mb, sec, { audio, abr = 128, vf } = {}) {
+export async function encode(src, out, mb, sec, { audio, abr = 128, vf, preset = 'veryslow' } = {}) {
   const kbps = Math.floor((mb * 8000) / sec - (audio ? abr : 0));
   const log = `${WORK}/2pass-${out.replace(/\W+/g, '-')}`;
-  const v = ['-c:v', 'libx264', '-preset', 'veryslow', '-b:v', `${kbps}k`, '-maxrate', `${Math.round(kbps * 2.2)}k`, '-bufsize', `${kbps * 4}k`, '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', 90, ...(vf ? ['-vf', vf] : []), '-passlogfile', log];
+  const v = ['-c:v', 'libx264', '-preset', preset, '-b:v', `${kbps}k`, '-maxrate', `${Math.round(kbps * 2.2)}k`, '-bufsize', `${kbps * 4}k`, '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-g', 90, ...(vf ? ['-vf', vf] : []), '-passlogfile', log];
   await ffmpeg('-i', src, '-map', '0:v', ...v, '-pass', 1, '-an', '-f', 'null', '-');
   await ffmpeg('-i', src, ...(audio ? ['-i', audio] : []), '-map', '0:v', ...(audio ? ['-map', '1:a', '-c:a', 'aac', '-b:a', `${abr}k`, '-ar', 48000] : ['-an']), ...v, '-pass', 2, '-movflags', '+faststart', out);
 }

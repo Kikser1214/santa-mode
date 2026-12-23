@@ -197,6 +197,10 @@ a.sx-btn { text-decoration: none; }
 .count div { display: flex; flex-direction: column-reverse; }
 .count dd { font: 900 clamp(34px, 4.6vw, 60px)/1 var(--chunk); letter-spacing: -0.03em; }
 .count dt { font-size: 17px; color: var(--ice); }
+.open { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 32px; margin-top: clamp(32px, 4vw, 52px); }
+.open p { max-width: 24em; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.45; }
+.gh svg { width: 0.95em; height: 0.95em; margin-right: 0.4em; vertical-align: -0.12em; fill: currentColor; }
+.log__all { margin-top: clamp(28px, 4vw, 48px); font-size: 19px; }
 
 /* ------------------------------------------------------------ build log */
 .log { background: var(--paper); padding: clamp(44px, 6vw, 84px) 0 clamp(120px, 15vw, 210px); }
@@ -369,6 +373,9 @@ a.sx-btn { text-decoration: none; }
 
 /* the smallest phones: six grades side by side */
 @media (max-width: 359px) {
+  .nav__so { gap: 0; }
+  .nav__so a { width: 38px; }
+  .nav__so a[title='Telegram'] { display: none; } /* no room for three; it is at the bottom too */
   .g { width: 48px; height: 62px; font-size: 28px; }
   .try__btns .sx-i { display: none; }
 }

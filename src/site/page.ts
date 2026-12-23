@@ -17,17 +17,18 @@ const date = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('en
 const STATE: Record<EraView['state'], string> = { live: 'In the game', building: 'Being built now', funded: 'Paid for, next in line', funding: 'Filling up', locked: 'Later' };
 
 const btn = (cls: string, href: string, label: string, sub = '') =>
-  `<a class="sx-btn ${cls}" href="${href}"><span class="tx"><span class="lb">${label}</span>${sub ? `<span class="sb">${sub}</span>` : ''}</span></a>`;
+  `<a class="sx-btn ${cls}" href="${href}"><span class="tx"><span class="lb">${label}</span>${sub ? ` <span class="sb">${sub}</span>` : ''}</span></a>`;
 const logo = (tag = 'div') => `<${tag} class="logo" role="img" aria-label="Santa Mode"><span class="a" aria-hidden="true"><i class="hat">${HAT}</i>Santa</span><span class="b" aria-hidden="true">Mode</span></${tag}>`;
 
 const MARKS = {
+  GitHub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
   X: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
   Telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M21.900 3.600 1.900 11.300c-.9.4-.9 1.600.1 1.900l4.900 1.500 1.900 5.900c.3.9 1.400 1 2 .3l2.700-3 5 3.700c.7.5 1.600.1 1.800-.7l3-15.800c.2-1-.6-1.800-1.400-1.500zM9.300 14.400l8.600-6.600-6.700 7.600-.3 3z"/></svg>',
 };
 /** Round buttons to the places outside. Only the ones that exist in links.ts. */
 const social = () =>
-  (['X', 'Telegram'] as const)
-    .map((k) => [k, { X: links.x, Telegram: links.telegram }[k]] as const)
+  (['X', 'Telegram', 'GitHub'] as const)
+    .map((k) => [k, { X: links.x, Telegram: links.telegram, GitHub: links.github }[k]] as const)
     .filter(([, url]) => url)
     .map(([k, url]) => `<a href="${esc(url!)}" rel="noopener" aria-label="Santa Mode on ${k}" title="${k}">${MARKS[k]}</a>`)
     .join('');
@@ -57,7 +58,7 @@ function hero() {
       ${logo()}
       <h1>The Santa game that builds itself.</h1>
       <p class="hero__p">Run the North Pole for a year. Fly one night. ${links.contractAddress ? 'An AI crew keeps building the next part, and the coin’s trading fees pay for it.' : 'An AI crew keeps building the next part. When the coin is out, its trading fees will pay for it.'}</p>
-      <div class="hero__cta">${btn('red huge', PLAY, 'Play now')}<button type="button" class="sx-btn pale" data-watch><span class="tx"><span class="lb">Explain it to me</span><span class="sb">1 minute film, with Santa</span></span></button></div>
+      <div class="hero__cta">${btn('red huge', PLAY, 'Play now')}<button type="button" class="sx-btn pale" data-watch><span class="tx"><span class="lb">Explain it to me</span> <span class="sb">1 minute film, with Santa</span></span></button></div>
       <p class="hero__fine"><b class="adult">18+</b> Runs in your browser. No download, no wallet.</p>
     </div>
     <a class="now" href="#roadmap">
@@ -179,6 +180,7 @@ function builds() {
         <div><dt>letters to Santa</dt><dd>${stats.letters}</dd></div>
         <div><dt>automatic tests</dt><dd>${stats.tests}</dd></div>
       </dl>
+      ${links.github ? `<div class="open"><p>All of it is open source. Look inside, copy it, tell us what is broken.</p>${btn('pale', links.github, `<span class="gh">${MARKS.GitHub}</span>See the code`, 'on GitHub')}</div>` : ''}
     </div>
     ${drift('var(--paper)', true)}
   </section>`;
@@ -208,6 +210,7 @@ function log() {
         </li>`,
         )
         .join('')}</ol>
+      ${links.github ? `<p class="log__all">These are the big steps. <a href="${esc(links.github)}/commits/main" rel="noopener">Every single change is on GitHub</a>.</p>` : ''}
     </div>
     ${drift('var(--blue)')}
   </section>`;
@@ -266,6 +269,7 @@ const QA: [string, string][] = [
   ['When does the next era come out?', 'When the fund reaches its target and the work is done. No dates. The bar moves or it does not.'],
   ['Who decides what gets built?', 'The team, for now. Votes by players are planned for Era 5.'],
   ['Is it really made by AI?', 'Yes: the code, the 3D models, the letters, the music and this page. Santa’s voice in the film is AI too. One person gives the orders and sends the bad ideas back.'],
+  ['Can I see the code?', 'Yes, all of it. The game is open source under the MIT licence. The GitHub button is at the top of this page.'],
   ['Will the coin make me money?', 'Do not count on it. It is a memecoin. It comes with no promise of profit, value or use, and buying it is not an investment in this game.'],
   ['Why 18+?', 'Crime, crude jokes, and a Santa who makes bad decisions on purpose. Everybody in it is made up. No real people or projects.'],
   ['What do I need to run it?', 'A browser, and a keyboard or a touch screen. A computer is best. The game turns its own graphics down if your machine gets slow, and you can overrule it behind the gear.'],

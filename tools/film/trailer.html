@@ -1,0 +1,319 @@
+<!doctype html>
+<!-- The trailer's picture: trailer.mjs opens this page and asks for one moment after the other with __frame(t). Everything is a function of t.
+     Times come from Santa's lines (shots/film/trailer/lines.json), so a new take moves the whole cut. -->
+<meta charset="utf-8" />
+<style>
+  :root { --ink: #0a1026; --cream: #fff6e6; --red: #e0283d; --gold: #ffc53d; --green: #35c46a; --chunk: 'Segoe UI Black', 'Arial Black', system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--ink); font-family: var(--chunk); font-weight: 900; }
+  #stage, .layer, .shot { position: absolute; inset: 0; overflow: hidden; }
+  .shot img { position: absolute; inset: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+  .word { position: absolute; white-space: nowrap; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.9; color: var(--cream); -webkit-text-stroke: 0.15em var(--ink); paint-order: stroke fill; text-shadow: 0 0.09em 0 var(--ink); }
+  .stamp { position: absolute; padding: 0.06em 0.28em 0.12em; border: 0.11em solid var(--red); border-radius: 0.14em; color: var(--red); background: #fff6e6f2; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; box-shadow: 0 0 0 0.05em var(--ink), 0 0.1em 0 0.05em var(--ink); white-space: nowrap; }
+  .chip { position: absolute; padding: 0.18em 0.5em 0.24em; border-radius: 0.4em; background: var(--ink); color: var(--cream); border: 3px solid var(--cream); font-size: 26px; white-space: nowrap; }
+  svg { overflow: visible; }
+  #cap { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 58px; line-height: 1.02; letter-spacing: -0.02em; color: var(--cream); z-index: 50; }
+  #cap span { display: inline-block; margin: 0 0.17em; -webkit-text-stroke: 0.2em var(--ink); paint-order: stroke fill; text-shadow: 0 0.09em 0 var(--ink); }
+  .logo { position: relative; display: inline-block; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.045em; transform: rotate(-3deg); }
+  .logo span { display: block; -webkit-text-stroke: 0.11em var(--ink); paint-order: stroke fill; }
+  .logo .a { color: var(--cream); text-shadow: 0 0.03em 0 #b9142a, 0 0.055em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.13em 0 var(--ink); }
+  .logo .b { color: var(--gold); margin-left: 0.5em; text-shadow: 0 0.03em 0 #a35c00, 0 0.055em 0 #a35c00, 0 0.08em 0 #a35c00, 0 0.13em 0 var(--ink); }
+  .logo .hat { position: absolute; left: -0.16em; top: -0.3em; width: 0.8em; transform: rotate(-16deg); }
+  .logo .hat svg { display: block; width: 100%; }
+  .btn { display: inline-block; padding: 0.26em 0.8em 0.36em; border-radius: 0.5em; background: var(--red); color: var(--cream); border: 5px solid var(--ink); box-shadow: 0 7px 0 var(--ink), inset 0 -7px 0 #b9142a; }
+  .phone { position: absolute; width: 372px; border: 8px solid var(--ink); border-radius: 34px; background: #e9f0fb; overflow: hidden; box-shadow: 0 0 0 4px var(--cream), 0 16px 0 4px #0a102699; font-family: 'Segoe UI', system-ui; font-weight: 700; }
+  .phone header { background: #13205a; color: #fff6e6; padding: 12px 18px; font: 900 24px var(--chunk); }
+  .phone header small { display: block; font: 600 16px 'Segoe UI'; opacity: .75; }
+  .phone .in { height: 392px; padding: 14px; display: flex; flex-direction: column; gap: 9px; justify-content: flex-end; overflow: hidden; }
+  .bub { max-width: 90%; padding: 8px 18px 12px; border-radius: 22px; font-size: 38px; line-height: 1.1; background: #fff; color: #0a1026; align-self: flex-start; border: 3px solid #0a1026; }
+  .bub.me { align-self: flex-end; background: #ffc53d; padding: 6px; }
+  .left { align-self: center; color: #46527a; font-size: 25px; }
+  .list { position: absolute; left: 74px; top: 96px; width: 420px; padding: 20px 28px 24px; background: #fff6e6; color: #0a1026; border: 7px solid #0a1026; border-radius: 20px; box-shadow: 0 9px 0 #0a1026; font-size: 38px; line-height: 1.34; }
+  .list h4 { font-size: 27px; color: #b9142a; text-transform: uppercase; letter-spacing: -.01em; }
+  .list div { position: relative; display: flex; justify-content: space-between; }
+  .list i { font-style: normal; }
+  .blue { background: #1f45b5; background-image: linear-gradient(#ffffff1c 2px, transparent 2px), linear-gradient(90deg, #ffffff1c 2px, transparent 2px), linear-gradient(#ffffff0e 1px, transparent 1px), linear-gradient(90deg, #ffffff0e 1px, transparent 1px); background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px; }
+</style>
+<div id="stage"></div>
+<div id="cap"></div>
+<script>
+  const WORK = '../../shots/film/work/', SITE = '../../public/site/', FPS = 30;
+  const CFG = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  const L = CFG.lines, END = CFG.len, COUNT = CFG.count;
+  const stage = document.getElementById('stage');
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const ease = (k) => ((k = cl(k)), k * k * (3 - 2 * k));
+  const ramp = (t, a, b) => ease((t - a) / (b - a));
+  const pop = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -9 * k) * Math.cos(k * 9.5));
+  const el = (cls, html = '', css = '', parent = stage) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; e.style.cssText = css; parent.append(e); return e; };
+  const HAT = '<svg viewBox="0 0 120 96" aria-hidden="true"><g stroke="#0a1026" stroke-width="5" stroke-linejoin="round"><path d="M18 74C22 34 46 8 80 12c16 2 24 14 22 34L88 42c-2-8-8-10-12-6 8 12 12 26 12 40z" fill="#e0283d"/><rect x="8" y="68" width="90" height="22" rx="11" fill="#fff"/><circle cx="99" cy="52" r="12" fill="#fff"/></g><path d="M30 60c4-20 16-34 34-38" fill="none" stroke="#ff7a88" stroke-width="6" stroke-linecap="round"/></svg>';
+  const LOGO = `<div class="logo"><span class="a">Santa</span><span class="b">Mode</span><i class="hat">${HAT}</i></div>`;
+  const T = CFG.t;
+
+  // ------------------------------------------------------------ the cut: scene, from, second of the scene at `from`, speed
+  const CUT = [
+    ['x-tired', 0, 0.35], ['t-rich', T.bull, 0.1], ['t-bear', T.bear, 0], ['t-boom', T.bet, 2 - (T.boom - T.bet)], ['t-strike', T.strike, 0.1], ['t-hat', T.hat, 0.1],
+    ['x-year', T.year, 0.0, 1.25], ['x-sleigh', T.good, 2.75, 1.15], ['x-van', T.bad, 3.35, 1.1], ['x-raid', T.raid, 0.1],
+    ['x-takeoff', T.night, 0], ['x-drop', T.drop, 0.25, 1.1], ['x-saucer', T.saucer, 0, 1.1], ['x-sunrise', T.sun, 0.2], ['hero', T.game, 0],
+  ];
+  const cache = new Map();
+  const picture = (src) => {
+    if (!cache.has(src)) {
+      const im = new Image();
+      im.src = src;
+      cache.set(src, im.decode().then(() => im, () => null));
+      if (cache.size > 70) cache.delete(cache.keys().next().value);
+    }
+    return cache.get(src);
+  };
+  const shot = el('shot');
+  const frameOf = (c, t) => `${WORK}${c[0]}/${String(Math.max(0, Math.min(COUNT[c[0]] - 1, Math.round((c[2] + (t - c[1]) * (c[3] ?? 1)) * FPS)))).padStart(4, '0')}.jpg`;
+
+  // ------------------------------------------------------------ things that lie on top
+  const items = [];
+  const show = (e, a, b, fn) => (items.push({ e, a, b, fn }), e);
+  function word(text, a, b, x, y, size, { color, rot = -3, center = false, parent } = {}) {
+    const e = el('word', text, `left:${x}px;top:${y}px;font-size:${size}px;${color ? `color:${color};` : ''}`, parent);
+    return show(e, a, b, (t) => {
+      const out = ramp(t, b - 0.12, b);
+      e.style.transform = `${center ? 'translateX(-50%) ' : ''}rotate(${rot}deg) scale(${Math.max(0.01, pop((t - a) / 0.42) * (1 - 0.25 * out))})`;
+      e.style.opacity = 1 - out;
+    });
+  }
+  function stamp(text, a, b, x, y, size, rot = -9, color) {
+    const e = el('stamp', text, `left:${x}px;top:${y}px;font-size:${size}px;${color ? `color:${color};border-color:${color};` : ''}`);
+    show(e, a - 0.1, b, (t) => {
+      const k = cl((t - a + 0.1) / 0.1), back = t > a ? Math.exp(-(t - a) * 16) * 0.05 : 0;
+      e.style.transform = `translate(-50%,-50%) rotate(${rot}deg) scale(${lerp(1.5, 1, k) - back})`;
+      e.style.opacity = k * (1 - ramp(t, b - 0.1, b));
+    });
+  }
+  function arrow(x, y, deg, a, b, s = 1, color = '#ffc53d') {
+    const e = el('', `<svg style="position:absolute;left:-112px;top:-45px" width="120" height="90" viewBox="0 0 120 90"><path d="M8 30h54V8l50 37-50 37V60H8z" fill="${color}" stroke="#0a1026" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/></svg>`, `position:absolute;left:${x}px;top:${y}px;width:0;height:0`);
+    show(e, a, b, (t) => { e.style.transform = `rotate(${deg}deg) translateX(${Math.sin((t - a) * 11) * 9}px) scale(${Math.max(0.01, s * pop((t - a) / 0.4) * (1 - ramp(t, b - 0.12, b)))})`; });
+  }
+  const wash = (css, a, b, fn) => { const e = el('layer', '', css); return show(e, a, b, (t) => fn(e, t)); };
+
+  // 1. broke; the line on top is there from the first picture, which is also the thumbnail
+  word('Santa after the bear market', -1, T.bull, 640, 40, 62, { center: true, rot: -1.5, color: '#ffc53d' });
+  stamp('Broke', T.broke, T.bull, 965, 270, 140, -8);
+
+  // 2. the genius: his chart goes one way
+  const COIN = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#ffc53d" stroke="#0a1026" stroke-width="5"/><circle cx="30" cy="30" r="17" fill="none" stroke="#c98500" stroke-width="4"/></svg>`;
+  for (let i = 0; i < 34; i++) {
+    const r = (n) => (((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
+    const s = 34 + r(3) * 50, sp = 520 + r(4) * 420, x0 = r(1) * 1280;
+    const e = el('', COIN(s), 'position:absolute;left:0;top:0');
+    show(e, T.bull, T.bear, (t) => {
+      const q = Math.min(t, T.stop) - T.bull;
+      const y = ((q * sp + r(2) * 900) % 900) - 110;
+      e.style.transform = `translate(${x0 + Math.sin(q * 3 + i) * 14}px,${y}px) scaleX(${Math.cos(q * 7 + i * 1.7)})`;
+    });
+  }
+  const purse = el('list', '<h4>Santa’s portfolio</h4><div style="font-size:54px;line-height:1.05;color:#1d9a50"><b id="sum"></b></div><svg id="up" style="display:block;margin-top:12px" width="350" height="150" viewBox="0 0 350 150"><path d="M0 149H350M0 100H350M0 50H350" stroke="#0a102622" stroke-width="3"/><polyline id="line" fill="none" stroke="#0a1026" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><polyline id="line2" fill="none" stroke="#35c46a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></svg>', 'left:56px;top:60px');
+  show(purse, T.bull + 0.1, T.bear, (t) => {
+    const k = cl((Math.min(t, T.stop) - T.bull - 0.1) / (T.stop - T.bull - 0.1));
+    document.getElementById('sum').textContent = '$' + Math.round(Math.pow(k, 2.2) * 69420000 + 420).toLocaleString('en-US');
+    const pts = [];
+    for (let i = 0; i <= 40 * k; i++) { const x = i / 40; pts.push(`${(x * 345).toFixed(1)},${(146 - Math.pow(x, 2) * 150 - Math.sin(x * 34) * 7 * x).toFixed(1)}`); }
+    for (const id of ['line', 'line2']) document.getElementById(id).setAttribute('points', pts.join(' '));
+    purse.style.transform = `scale(${pop((t - T.bull - 0.1) / 0.4)}) rotate(-2deg)`;
+  });
+  word('Genius', T.genius, T.stop, 990, 70, 112, { color: '#ffc53d', rot: 4, center: true });
+
+  // 3. the bear
+  wash('background:radial-gradient(900px 620px at 58% 34%,#ff2a1a00,#d1081a99);mix-blend-mode:multiply', T.bear, T.roar, (e, t) => (e.style.opacity = ramp(t, T.bear + 0.3, T.bear + 0.9)));
+  const den = el('layer', '', 'background:radial-gradient(760px 560px at 50% 42%,#ff4a2a,#7a0818 62%,#28040e)');
+  const reds = Array.from({ length: 15 }, (_, i) => el('', `<svg width="46" height="190" viewBox="0 0 46 190"><path d="M23 0v190" stroke="#0a1026" stroke-width="10"/><rect x="5" y="34" width="36" height="${70 + ((i * 37) % 60)}" fill="#e0283d" stroke="#0a1026" stroke-width="7"/></svg>`, 'position:absolute;left:0;top:0', den));
+  const bear = document.createElement('img');
+  bear.src = '../../shots/film/trailer/bear.png';
+  bear.style.cssText = 'position:absolute;left:190px;top:-86px;width:900px;height:900px;transform-origin:50% 60%';
+  den.append(bear);
+  show(den, T.roar, T.dip, (t) => {
+    const q = t - T.roar;
+    reds.forEach((e, i) => (e.style.transform = `translate(${i * 88 - 6}px,${(((q * 900 + i * 331) % 1100) - 230).toFixed(1)}px)`));
+    const sh = 9 * Math.exp(-q * 1.2);
+    bear.style.transform = `translate(${Math.sin(t * 77) * sh}px,${Math.cos(t * 91) * sh}px) scale(${lerp(0.7, 1, pop(q / 0.35)) + q * 0.08})`;
+  });
+  word('Bear market', T.roar + 0.08, T.dip, 640, 26, 128, { center: true, rot: -2, color: '#ff4a3d' });
+
+  // 4. he buys the dip
+  const DIP = [[0, 210], [130, 120], [330, 520], [400, 430], [600, 940], [660, 860], [850, 1460], [900, 1390], [1180, 3000]];
+  const at = (x) => { for (let i = 1; i < DIP.length; i++) if (x <= DIP[i][0]) { const [a, b] = [DIP[i - 1], DIP[i]]; return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return 3000; };
+  const pit = el('layer', '', 'background:#101a4a');
+  const world = el('', '', 'position:absolute;left:0;top:0;width:1280px;height:3400px;transform-origin:0 0', pit);
+  let g = '';
+  for (let y = 0; y < 3400; y += 80) g += `<path d="M-900 ${y}H2700" stroke="#ffffff${y % 400 ? '12' : '2a'}" stroke-width="3"/>`;
+  for (let x = -880; x < 2700; x += 80) g += `<path d="M${x} 0V3400" stroke="#ffffff12" stroke-width="3"/>`;
+  const CANDLES = [];
+  for (let x = 0, i = 0; x < 1180; x += 26, i++) {
+    const o = at(x), c = at(x + 26), j = ((i * 53) % 17) + 8, up = c < o;
+    CANDLES.push(x);
+    g += `<g class="cd"><path d="M${x + 13} ${Math.min(o, c) - j}V${Math.max(o, c) + j}" stroke="#0a1026" stroke-width="9"/><path d="M${x + 13} ${Math.min(o, c) - j}V${Math.max(o, c) + j}" stroke="${up ? '#35c46a' : '#ff4a5c'}" stroke-width="4"/><rect x="${x + 2}" y="${Math.min(o, c)}" width="22" height="${Math.max(12, Math.abs(o - c))}" rx="3" fill="${up ? '#35c46a' : '#e0283d'}" stroke="#0a1026" stroke-width="5"/></g>`;
+  }
+  world.innerHTML = `<svg style="position:absolute;left:0;top:0" width="1280" height="3400" viewBox="0 0 1280 3400">${g}</svg>`;
+  const cds = [...world.querySelectorAll('.cd')];
+  const tags = [['Dip', 372, 520, 78], ['The real dip', 600, 940, 78], ['Final dip', 850, 1460, 92], ['Final dip v2', 1020, 2160, 104]].map(([s, x, y, z]) => ({ x, e: el('word', s, `left:${x - 20}px;top:${y + 46}px;font-size:${z}px;color:#ffc53d;transform-origin:20% 0`, world) }));
+  const head = el('', HAT, 'position:absolute;left:0;top:0;width:104px', world);
+  const buy = el('', '<span class="btn" style="background:#35c46a;box-shadow:0 7px 0 #0a1026,inset 0 -7px 0 #1d7f42;font-size:60px">BUY</span>', 'position:absolute;left:70px;top:452px', pit);
+  const hand = document.createElement('img');
+  hand.src = SITE + 'crew-boss.webp';
+  hand.style.cssText = 'position:absolute;left:176px;top:232px;width:330px;height:330px';
+  pit.append(hand);
+  const PRESS = T.press;
+  show(pit, T.dip, T.bet, (t) => {
+    // x of the head over time: to the first low on "dip", then faster and faster
+    const k = [[T.dip, 60], [T.dip1, 330], [T.dip1 + 0.12, 400], [T.dip2, 600], [T.dip2 + 0.1, 660], [T.dip3, 850], [T.dip3 + 0.1, 900], [T.bet + 0.05, 1140]];
+    let x = 60;
+    for (let i = 1; i < k.length; i++) if (t >= k[i - 1][0]) x = lerp(k[i - 1][1], k[i][1], cl((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])));
+    const y = at(x);
+    const z = 1;
+    const cam = Math.max(0, y - 330);
+    world.style.transform = `translate(${lerp(520, 620, ramp(x, 60, 330)) - x}px,${-cam * z}px)`;
+    cds.forEach((e, i) => (e.style.display = CANDLES[i] + 8 <= x ? '' : 'none'));
+    head.style.transform = `translate(${x - 44}px,${y - 74}px) rotate(${-14 + Math.sin(t * 30) * 5}deg)`;
+    tags.forEach((q) => { const on = x >= q.x - 2; q.t0 = on ? q.t0 ?? t : undefined; const since = on ? t - when(q.x) : 0; q.e.style.transform = `rotate(-4deg) scale(${Math.max(0.01, pop(since / 0.35))})`; q.e.style.display = on ? '' : 'none'; });
+    function when(px) { for (let i = 1; i < k.length; i++) if (px <= k[i][1]) return lerp(k[i - 1][0], k[i][0], (px - k[i - 1][1]) / (k[i][1] - k[i - 1][1])); return t; }
+    let d = 0;
+    for (const p of PRESS) d = Math.max(d, 1 - cl(Math.abs(t - p) / 0.09));
+    buy.style.transform = `translateY(${d * 9}px) scale(${1 - d * 0.05})`;
+    hand.style.transform = `translate(${34 - d * 34}px,${-46 + d * 46}px)`;
+  });
+
+  // 5. with leverage
+  const lev = el('word', '', 'left:830px;top:70px;font-size:180px;transform-origin:50% 50%');
+  show(lev, T.lev - 0.35, T.boom, (t) => {
+    const k = cl((t - T.lev + 0.35) / (T.boom - T.lev + 0.1));
+    const n = [1, 2, 5, 10, 25, 50, 75, 100][Math.min(7, Math.floor(k * 9))];
+    lev.textContent = n + 'x';
+    lev.style.color = `rgb(255,${Math.round(246 - k * 190)},${Math.round(230 - k * 170)})`;
+    lev.style.transform = `translateX(-50%) translate(${100 + Math.sin(t * 80) * k * 7}px,${Math.cos(t * 97) * k * 7}px) scale(${0.7 + k * 0.5}) rotate(-4deg)`;
+  });
+  wash('background:#fff6e6', T.boom, T.boom + 0.22, (e, t) => (e.style.opacity = 1 - (t - T.boom) / 0.22));
+  stamp('Liquidated', T.boom + 0.32, T.strike, 640, 250, 140, -7);
+
+  // 6. wages
+  const phone = el('phone', `<header>Elves <small>17 members, all angry</small></header><div class="in"><div class="bub" data-a="${T.b1}">wages?</div><div class="bub" data-a="${T.b2}">WAGES???</div><div class="bub me" data-a="${T.b3}"><div style="position:relative;width:250px;height:150px;overflow:hidden;border-radius:14px"><img src="${WORK}t-rich/0084.jpg" style="position:absolute;width:560px;left:-142px;top:-102px"><span class="word" style="left:50%;top:104px;transform:translateX(-50%);font-size:46px">WAGMI</span></div></div><div class="left" data-a="${T.b4}">Elf #1 left the group</div><div class="left" data-a="${T.b4 + 0.14}">Elf #2 left the group</div><div class="left" data-a="${T.b4 + 0.28}">Elf #3 left the group</div></div>`, 'left:868px;top:52px');
+  const lines = [...phone.querySelectorAll('[data-a]')];
+  show(phone, T.strike + 0.12, T.hat, (t) => {
+    phone.style.transform = `translateY(${(1 - pop((t - T.strike - 0.12) / 0.45)) * 640}px) rotate(3deg)`;
+    lines.forEach((e) => { const a = +e.dataset.a, on = t >= a; e.style.display = on ? '' : 'none'; e.style.transform = `scale(${pop((t - a) / 0.3)})`; });
+  });
+
+  // 7. what is left
+  const own = el('list', '<h4>Everything I own</h4>' + [['Workshop', 0], ['Elves', 0], ['Dignity', 0], ['Hat', 1]].map(([n, ok]) => `<div class="own"><span>${n}</span><i>${ok ? '<svg width="44" height="40" viewBox="0 0 44 40"><path d="M6 22l11 11L39 6" fill="none" stroke="#1d9a50" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M7 7l26 26M33 7L7 33" stroke="#e0283d" stroke-width="10" stroke-linecap="round"/></svg>'}</i></div>`).join(''), 'width:360px');
+  const rows = [...own.querySelectorAll('.own')];
+  show(own, T.hat + 0.05, T.year, (t) => {
+    own.style.transform = `rotate(-3deg) scale(${pop((t - T.hat - 0.05) / 0.35)})`;
+    rows.forEach((e, i) => { e.style.visibility = t >= T.own[i] ? '' : 'hidden'; e.lastChild.style.transform = `scale(${pop((t - T.own[i]) / 0.25)})`; });
+  });
+  arrow(800, 330, 160, T.own[3], T.year, 1.2);
+
+  // 8. one year
+  const year = el('', '', 'position:absolute;left:0;top:40px;width:1280px;height:80px;text-align:center');
+  const months = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').map((m) => el('chip', m, 'position:relative;display:inline-block;margin:0 5px;padding:.2em .42em .28em', year));
+  show(year, T.year, T.good, (t) => {
+    const n = lerp(0, 12, cl((t - T.year - 0.15) / (T.good - T.year - 0.35)));
+    year.style.transform = `translateY(${(1 - ramp(t, T.year, T.year + 0.2)) * -160}px)`;
+    months.forEach((e, i) => { const on = n > i; e.style.background = on ? (i === 11 ? '#e0283d' : '#ffc53d') : '#0a1026'; e.style.color = on ? (i === 11 ? '#fff6e6' : '#0a1026') : '#8d97bd'; e.style.borderColor = on ? '#0a1026' : '#46507a'; e.style.transform = `translateY(${on ? 16 * Math.exp(-(n - i) * 1.2) : 0}px)`; });
+  });
+
+  // 9. the police
+  wash('mix-blend-mode:screen', T.raid, T.night, (e, t) => { const k = Math.floor((t - T.raid) * 5.5) % 2; e.style.background = k ? 'radial-gradient(900px 700px at 100% 0,#ff1a2acc,#0000 70%)' : 'radial-gradient(900px 700px at 0 0,#1a4affcc,#0000 70%)'; });
+  const ring = el('', '', 'position:absolute;left:-34px;top:146px;width:240px;height:176px;border:10px solid #ffc53d;border-radius:90px;box-shadow:0 0 0 5px #0a1026,inset 0 0 0 5px #0a1026');
+  show(ring, T.sign, T.night, (t) => { ring.style.transform = `scale(${lerp(1.8, 1, pop((t - T.sign) / 0.35)) + Math.sin((t - T.sign) * 9) * 0.015})`; ring.style.opacity = cl((t - T.sign) / 0.1); });
+  arrow(232, 330, 215, T.sign + 0.1, T.night, 1);
+
+  // 11. it builds itself: the same place on three days
+  const three = el('layer', '', 'background:#13205a');
+  const frame = el('', '', 'position:absolute;left:170px;top:60px;width:940px;height:529px;border:7px solid #fff6e6;border-radius:18px;overflow:hidden;box-shadow:0 0 0 6px #0a1026,0 18px 60px #0008', three);
+  const olds = ['then-1', 'then-2', 'now'].map((n) => { const e = document.createElement('img'); e.src = `${SITE}${n}.webp`; e.style.cssText = 'position:absolute;left:0;top:0;width:926px;height:515px;object-fit:cover'; frame.append(e); return e; });
+  const edge = el('', '', 'position:absolute;top:0;width:10px;height:515px;background:#ffc53d;box-shadow:0 0 0 3px #0a1026,0 0 40px 12px #ffc53d88', frame);
+  const DAY = ['Day 1', 'Day 2', 'Day 3'].map((d, i) => el('chip', d, `left:200px;top:90px;font-size:44px;${i === 2 ? 'background:#e0283d' : ''}`, three));
+  show(three, T.game, T.crew, (t) => {
+    frame.style.transform = `scale(${lerp(0.92, 1, pop((t - T.game) / 0.45)) + (t - T.game) * 0.012})`;
+    const w = T.wipe.map((a) => ramp(t, a, a + 0.42));
+    olds[1].style.clipPath = `inset(0 ${100 - w[0] * 100}% 0 0)`;
+    olds[2].style.clipPath = `inset(0 ${100 - w[1] * 100}% 0 0)`;
+    const live = w.findIndex((k) => k > 0 && k < 1);
+    edge.style.display = live < 0 ? 'none' : 'block';
+    if (live >= 0) edge.style.left = w[live] * 926 - 5 + 'px';
+    const day = w[1] > 0.3 ? 2 : w[0] > 0.3 ? 1 : 0;
+    DAY.forEach((e, i) => (e.style.display = i === day ? 'block' : 'none'));
+  });
+
+  // 12. the crew that does not ask for wages
+  const crew = el('layer blue');
+  const TEAM = [['lead', 'plans it'], ['maker', 'models it'], ['coder', 'codes it'], ['tester', 'breaks it']].map(([n, job], i) => {
+    const e = el('', `<img src="${SITE}crew-${n}.webp" style="display:block;width:290px;height:290px"><div style="text-align:center;margin-top:12px"><span class="chip" style="position:relative;display:inline-block;font-size:32px;background:#fff6e6;color:#0a1026;border-color:#0a1026">${job}</span></div>`, `position:absolute;left:${36 + i * 306}px;top:140px;width:290px`, crew);
+    return { e, a: T.crew + 0.12 + i * 0.36 };
+  });
+  show(crew, T.crew, T.mode, (t) => {
+    crew.style.backgroundPosition = `${-(t - T.crew) * 26}px 0`;
+    TEAM.forEach(({ e, a }, i) => (e.style.transform = `translateY(${-Math.abs(Math.sin((t - a) * 6.5 + i)) * 12}px) scale(${Math.max(0.01, pop((t - a) / 0.4))})`));
+  });
+  word('AI crew', T.crew + 0.05, T.mode, 640, 34, 96, { center: true, color: '#ffc53d', rot: -2 });
+  stamp('Wages: $0', T.zero, T.mode, 640, 528, 100, -4);
+
+  // 13. the door
+  const end = el('layer', '', 'background:#0a1026');
+  const back = document.createElement('img');
+  back.src = `${WORK}hero/0414.jpg`;
+  back.style.cssText = 'position:absolute;inset:-20px;width:1320px;height:760px;object-fit:cover;filter:blur(5px) brightness(.62) saturate(1.1)';
+  end.append(back);
+  const logo = el('', LOGO, 'position:absolute;left:0;right:0;top:76px;text-align:center;font-size:164px', end);
+  const line = el('word', 'The Santa game that builds itself', 'left:640px;top:398px;font-size:46px;text-transform:none;letter-spacing:-.01em', end);
+  const btn = el('', `<span class="btn" style="font-size:44px">${CFG.site}</span>`, 'position:absolute;left:0;right:0;top:470px;text-align:center', end);
+  const age = el('chip', 'Free in your browser. 18+', 'left:50%;top:28px;font-size:24px;border:0;background:#0a1026cc', end);
+  show(end, T.mode, 999, (t) => {
+    const q = t - T.mode;
+    end.style.opacity = ramp(q, 0, 0.12);
+    back.style.transform = `scale(${1 + q * 0.015})`;
+    logo.style.transform = `scale(${pop(q / 0.45)})`;
+    line.style.transform = `translateX(-50%) scale(${Math.max(0.01, pop((q - 0.45) / 0.4))})`;
+    btn.style.transform = `scale(${pop((q - 0.75) / 0.4) * (1 + Math.sin(q * 6) * 0.015)})`;
+    age.style.transform = `translateX(-50%) scale(${pop((q - 1) / 0.35)})`;
+  });
+  wash('background:#fff6e6', T.mode, T.mode + 0.15, (e, t) => (e.style.opacity = 0.8 * (1 - (t - T.mode) / 0.15)));
+
+  // ------------------------------------------------------------ the captions: most people watch without sound
+  const cap = document.getElementById('cap');
+  const CAPS = CFG.caps.map((names) => { const ws = names.flatMap((n) => L[n].words); return { a: ws[0][1] - 0.04, b: ws.at(-1)[2], ws }; });
+  CAPS.forEach((c, i) => (c.b = Math.min(c.b + 0.45, CAPS[i + 1]?.a ?? END)));
+  let capNow = null;
+  function caption(t) {
+    const c = CAPS.find((c) => t >= c.a && t < c.b);
+    if (c !== capNow) { cap.innerHTML = ''; if (c) for (const [w] of c.ws) { const s = document.createElement('span'); s.textContent = w; cap.append(s); } capNow = c; }
+    if (!c) return;
+    c.ws.forEach(([, a, b], i) => {
+      const s = cap.children[i], nx = c.ws[i + 1]?.[1] ?? b + 9, on = t >= a - 0.02 && t < nx - 0.02;
+      s.style.color = on ? '#ffc53d' : '#fff6e6';
+      s.style.opacity = t >= a - 0.04 ? 1 : 0;
+      s.style.transform = `scale(${t >= a - 0.04 ? 1 + 0.08 * Math.exp(-Math.max(0, t - a) * 12) : 0.8})`;
+    });
+  }
+
+  // ------------------------------------------------------------ one moment
+  let shown = null;
+  window.__frame = async (t) => {
+    let c = CUT[0];
+    for (const x of CUT) if (t >= x[1] - 1e-4) c = x;
+    // the good days stop dead on "Then..."
+    const tt = c[0] === 't-rich' ? Math.min(t, T.stop) : t;
+    const im = await picture(frameOf(c, tt));
+    if (!im) throw new Error('missing picture ' + frameOf(c, tt));
+    if (shown !== im) { shot.replaceChildren(im); shown = im; }
+    const hit = (1 + 0.035 * Math.exp(-(t - c[1]) * 9) * (c[1] > 0 ? 1 : 0)) * (c[0] === 't-rich' && t > T.stop ? 1 + 0.10 * ease((t - T.stop) / (T.bear - T.stop)) : 1);
+    im.style.transform = `translate(${640 * (1 - hit)}px,${360 * (1 - hit)}px) scale(${hit})`;
+    shot.style.filter = c[0] === 't-rich' && t > T.stop ? `grayscale(${ramp(t, T.stop, T.stop + 0.15)}) contrast(1.1) brightness(.8)` : 'none';
+    for (const i of items) {
+      const on = t >= i.a - 1e-4 && t < i.b - 1e-4;
+      i.e.style.display = on ? '' : 'none';
+      if (on) i.fn(t);
+    }
+    caption(t);
+    await Promise.all([...document.images].filter((x) => x.offsetParent && !x.complete).map((x) => x.decode().catch(() => {})));
+  };
+  document.fonts.ready.then(() => (window.__ready = true));
+</script>
