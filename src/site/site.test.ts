@@ -35,6 +35,28 @@ describe('the links go where they say', () => {
     expect(ours.length).toBeGreaterThan(1);
     expect(new Set(ours)).toEqual(new Set([links.site]));
   });
+  it('shows the coin address with its pump.fun page as soon as it is filled in, and not before', () => {
+    const was = links.contractAddress;
+    if (was) expect(was).toMatch(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+    try {
+      links.contractAddress = null;
+      expect(renderPage()).not.toContain('pump.fun');
+      links.contractAddress = 'ExampleExampleExampleExampleExample';
+      const page = renderPage();
+      expect(page.match(/data-copy="ExampleExampleExampleExampleExample"/g)).toHaveLength(2);
+      expect(page.match(/href="https:\/\/pump\.fun\/coin\/ExampleExampleExampleExampleExample"/g)).toHaveLength(2);
+      expect(page).not.toMatch(/not out yet|no coin address yet/);
+    } finally {
+      links.contractAddress = was;
+    }
+  });
+  it('tells README readers the same about the coin', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    if (links.contractAddress) {
+      expect(readme).toContain(links.contractAddress);
+      expect(readme).not.toMatch(/not out yet/);
+    } else expect(readme).toMatch(/not out yet/);
+  });
   it('shows X at the top as soon as it is filled in, and not before', () => {
     const was = links.x;
     try {
@@ -80,15 +102,26 @@ describe('the site says what the game does', () => {
 
 describe('the roadmap bar', () => {
   it('has targets that only go up', () => {
-    const goals = roadmap.eras.map((e) => e.goal);
+    const goals = roadmap.eras.map((e) => e.goal).filter((g) => g !== null);
     expect(goals).toEqual([...goals].sort((a, b) => a - b));
     expect(new Set(goals).size).toBe(goals.length);
+    // eras without a price only at the end
+    expect(roadmap.eras.slice(goals.length).every((e) => e.goal === null)).toBe(true);
+    expect(roadmap.eras.map((e) => e.id)).toEqual(roadmap.eras.map((_, i) => i));
   });
   it('opens the next era when its target is reached', () => {
     expect(computeRoadmap(roadmap, 0).next!.era.id).toBe(1);
-    const v = computeRoadmap(roadmap, 25_000);
+    const v = computeRoadmap(roadmap, roadmap.eras[1].goal!);
     expect(v.building!.era.id).toBe(1);
     expect(v.next!.era.id).toBe(2);
-    expect(computeRoadmap(roadmap, 9e9).allFunded).toBe(true);
+  });
+  it('leaves the end to the holders, without a price', () => {
+    const v = computeRoadmap(roadmap, 9e9);
+    expect(v.next).toMatchObject({ open: true, fill: 0, era: { name: 'Endgame' } });
+    expect(computeRoadmap(roadmap, 9e9, roadmap.eras.length).allFunded).toBe(true);
+    const page = renderPage(9e9);
+    expect(page).toContain('Now the holders decide.');
+    expect(page).not.toMatch(/undefined|NaN|\[object|null/);
+    expect(renderPage()).toContain('predictions, not set in stone');
   });
 });

@@ -8,6 +8,8 @@ export interface EraView {
   /** Funding floor of this era (previous era's goal, or 0). */
   from: number;
   to: number;
+  /** No price: it comes after everything before it. */
+  open: boolean;
   /** 0..1 fill of this era's own segment. */
   fill: number;
   state: EraState;
@@ -35,19 +37,20 @@ export function computeRoadmap(data: RoadmapData, raisedOverride?: number, shipp
   const eras = [...data.eras].sort((a, b) => a.id - b.id);
   let prev = 0;
   const views: EraView[] = eras.map((era, i) => {
-    const to = Math.max(prev, era.goal);
+    const open = era.goal === null;
+    const to = Math.max(prev, era.goal ?? 0);
     const from = prev;
     prev = to;
     const span = to - from;
-    const fill = raised >= to ? 1 : span <= 0 ? 1 : Math.max(0, Math.min(1, (raised - from) / span));
+    const fill = open ? 0 : raised >= to ? 1 : span <= 0 ? 1 : Math.max(0, Math.min(1, (raised - from) / span));
     const shipped = shippedOverride !== undefined ? i < shippedOverride : era.shipped;
-    const funded = raised >= to;
+    const funded = !open && raised >= to;
     let state: EraState;
     if (shipped) state = 'live';
     else if (funded) state = 'funded';
     else if (raised > from || (i === 0 && funded)) state = 'funding';
     else state = 'locked';
-    return { era, from, to, fill, state, remaining: Math.max(0, to - raised) };
+    return { era, from, to, open, fill, state, remaining: Math.max(0, to - raised) };
   });
 
   // The first funded-but-unshipped era is what the AI is building right now.
@@ -55,7 +58,7 @@ export function computeRoadmap(data: RoadmapData, raisedOverride?: number, shipp
   if (building) building.state = 'building';
   let live: EraView | null = null;
   for (const v of views) if (v.state === 'live') live = v;
-  let next = views.find((v) => v.remaining > 0) ?? null;
+  const next = views.find((v) => v.remaining > 0 || (v.open && v.state !== 'live')) ?? null;
   // The first unfunded era is "funding" even at exactly its floor.
   if (next && next.state === 'locked') next.state = 'funding';
 
@@ -70,7 +73,7 @@ export function computeRoadmap(data: RoadmapData, raisedOverride?: number, shipp
 export function formatMoney(data: RoadmapData, n: number, compact = false): string {
   let body: string;
   if (compact && n >= 1_000_000) body = trim(n / 1_000_000) + 'M';
-  else if (compact && n >= 10_000) body = trim(n / 1_000) + 'k';
+  else if (compact && n >= 1_000) body = trim(n / 1_000) + 'k';
   else body = Math.round(n).toLocaleString('en-US');
   return data.currencyPrefix + body + data.currencySuffix;
 }

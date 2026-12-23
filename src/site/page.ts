@@ -3,7 +3,7 @@
 import { HAT, artHtml as ic, type ArtName } from '../ui/art';
 import { buildlog, type LogPicture } from './buildlog';
 import { DEMO_LETTERS } from './letters';
-import { links } from './links';
+import { links, pumpFun } from './links';
 import { computeRoadmap, formatMoney, type EraView } from './progress';
 import { roadmap } from './roadmap';
 import { stats } from './stats';
@@ -33,6 +33,12 @@ const social = () =>
     .map(([k, url]) => `<a href="${esc(url!)}" rel="noopener" aria-label="Santa Mode on ${k}" title="${k}">${MARKS[k]}</a>`)
     .join('');
 
+/** The coin's address on the first screen. Nothing until links.ts has the real one. */
+const coin = () => {
+  const a = links.contractAddress && esc(links.contractAddress);
+  return a ? `<div class="coin"><span class="coin__k">Contract address</span><code>${a}</code><span class="coin__b"><button type="button" data-copy="${a}">Copy</button><a href="${esc(pumpFun(links.contractAddress!))}" rel="noopener">See it on pump.fun</a></span></div>` : '';
+};
+
 /** A bank of snow in the colour of the next section, drawn over the bottom edge of this one. */
 const drift = (color: string, flip = false) =>
   `<svg class="drift${flip ? ' drift--flip' : ''}" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="${color}" d="M0 74C90 38 190 30 300 52s170 46 290 30S800 18 930 26s180 62 290 58 160-40 220-52v89H0z"/></svg>`;
@@ -59,11 +65,12 @@ function hero() {
       <h1>The Santa game that builds itself.</h1>
       <p class="hero__p">Run the North Pole for a year. Fly one night. ${links.contractAddress ? 'An AI crew keeps building the next part, and the coin’s trading fees pay for it.' : 'An AI crew keeps building the next part. When the coin is out, its trading fees will pay for it.'}</p>
       <div class="hero__cta">${btn('red huge', PLAY, 'Play now')}<button type="button" class="sx-btn pale" data-watch><span class="tx"><span class="lb">Explain it to me</span> <span class="sb">1 minute film, with Santa</span></span></button></div>
+      ${coin()}
       <p class="hero__fine"><b class="adult">18+</b> Runs in your browser. No download, no wallet.</p>
     </div>
     <a class="now" href="#roadmap">
       <span class="now__a"><i class="dot"></i>${v.building ? 'Being built now' : 'In the game now'}: <b>${esc((v.building ?? v.live ?? v.eras[0]).era.name)}</b></span>
-      ${n ? `<span class="now__b">Next: <b>${esc(n.era.name)}</b><span class="now__bar"><i style="width:${(n.fill * 100).toFixed(1)}%"></i></span>${links.contractAddress || v.raised ? `${money(v.raised)} of ${money(n.to)}` : 'the coin is not out yet'}</span>` : '<span class="now__b">Every era is paid for</span>'}
+      ${n ? `<span class="now__b">Next: <b>${esc(n.era.name)}</b><span class="now__bar"><i style="width:${(n.fill * 100).toFixed(1)}%"></i></span>${n.open ? 'the holders decide' : links.contractAddress || v.raised ? `${money(v.raised)} of about ${money(n.to)}` : 'the coin is not out yet'}</span>` : '<span class="now__b">Every era is paid for</span>'}
     </a>
     ${drift('var(--paper)')}
   </section>`;
@@ -73,7 +80,7 @@ function what() {
   const cards: [ArtName, string, string][] = [
     ['gift', 'The game', 'You are Santa. You have one year to rebuild the North Pole, and one night to deliver the gifts. The letters come from crypto people. Some of them are lying.'],
     ['gear', 'The builder', 'One person says what they want. A crew of AI agents does the rest: they make the models, write the code, test it and put it in the game.'],
-    ['bags', 'The coin', 'Santa Mode gets its own memecoin. Its trading fees go into a build fund. When the fund reaches the next target on the roadmap, the crew builds the next part.'],
+    ['bags', 'The coin', 'Santa Mode gets its own memecoin. Its trading fees go into a build fund. As the fund fills up, the crew builds the next parts of the roadmap.'],
   ];
   return `
   <section class="what" id="what">
@@ -149,7 +156,7 @@ function builds() {
   const steps: [string, string, string][] = [
     [ic('bags'), 'The coin trades', 'Trades pay a small fee. That fee is the money for the game. There is no other plan.'],
     [JAR, 'The fund fills up', 'The fees go into the build fund. The team counts them and moves the bar on this page by hand.'],
-    [ic('gear'), 'The crew gets to work', 'The fund reaches a target, and the AI agents get the job. The boss checks every result.'],
+    [ic('gear'), 'The crew gets to work', 'The AI agents get the next job on the roadmap. The boss checks every result.'],
     [ic('gift'), 'You play it', 'The new part goes into the game. The bar starts on the next one.'],
   ];
   const crew: [string, string, string][] = [
@@ -222,7 +229,7 @@ function eraRow(e: EraView) {
   const { era, state } = e;
   const next = e === v.next;
   const paid = state === 'live' || state === 'building' || state === 'funded';
-  const goal = era.goal === 0 ? 'The launch' : paid ? `Paid for at ${money(e.to)}` : `Starts at ${money(e.to)}`;
+  const goal = era.goal === 0 ? 'The launch' : e.open ? 'After all the others. No price on it' : paid ? `Paid for at ${money(e.to)}` : `Our guess: around ${money(e.to)}`;
   return `
   <li class="era era--${state}${next ? ' era--next' : ''}" id="era-${era.id}">
     <div class="era__pic">
@@ -237,7 +244,7 @@ function eraRow(e: EraView) {
       <p class="era__tag">${esc(era.tagline)}</p>
       <p>${esc(era.pitch)}</p>
       <details class="era__more" open><summary>What’s in it</summary><ul>${era.ships.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></details>
-      ${next ? `<div class="era__fund"><div class="cane"><i style="width:${(e.fill * 100).toFixed(1)}%"></i></div><p><b>${money(e.remaining)}</b> to go</p></div>` : ''}
+      ${next && !e.open ? `<div class="era__fund"><div class="cane"><i style="width:${(e.fill * 100).toFixed(1)}%"></i></div><p>About <b>${money(e.remaining)}</b> to go</p></div>` : ''}
     </div>
   </li>`;
 }
@@ -246,14 +253,15 @@ function road() {
   return `
   <section class="blue road" id="roadmap">
     <div class="wrap">
-      <header class="head"><h2>The roadmap</h2><p><b>Colour is in the game. Blueprint is not built yet.</b> Eight eras, from one city to the end of time. Each one gets built when the fund reaches its target.</p></header>
+      <header class="head"><h2>The roadmap</h2><p><b>Colour is in the game. Blueprint is not built yet.</b> Eight eras, from one city to the end of time. The crew works through them as the fund fills up.</p></header>
 
       <div class="fund">
-        <div class="fund__n"><p>In the build fund</p><b id="raised" data-n="${v.raised}">${money(v.raised)}</b><span>${v.raised === 0 ? 'The fund starts when the coin does.' : v.next ? `${money(v.next.remaining)} until the crew starts on ${esc(v.next.era.name)}` : 'The whole roadmap is paid for.'}</span></div>
+        <div class="fund__n"><p>In the build fund</p><b id="raised" data-n="${v.raised}">${money(v.raised)}</b><span>${v.raised === 0 ? 'The fund starts when the coin does.' : v.next?.open ? 'Everything with a price is paid for. Now the holders decide.' : v.next ? `About ${money(v.next.remaining)} to go for ${esc(v.next.era.name)}` : 'The whole roadmap is paid for.'}</span></div>
         <div class="bar" role="progressbar" aria-label="Build fund" aria-valuemin="0" aria-valuemax="${v.total}" aria-valuenow="${Math.min(v.raised, v.total)}" aria-valuetext="${esc(`${money(v.raised)} of ${money(v.total)}`)}">
-          ${v.eras.map((e) => `<a class="bar__s bar__s--${e.state}" href="#era-${e.era.id}"><span class="cane"><i style="width:${(e.fill * 100).toFixed(1)}%"></i></span><b>${esc(e.era.name)}</b><small>${e.era.goal === 0 ? 'launch' : money(e.to, true)}</small></a>`).join('')}
+          ${v.eras.map((e) => `<a class="bar__s bar__s--${e.state}" href="#era-${e.era.id}"><span class="cane"><i style="width:${(e.fill * 100).toFixed(1)}%"></i></span><b>${esc(e.era.name)}</b><small>${e.era.goal === 0 ? 'launch' : e.open ? 'holders decide' : `~${money(e.to, true)}`}</small></a>`).join('')}
         </div>
-        <p class="fund__f">Updated ${date(roadmap.updated)}. The team types this number in by hand. Nothing here reads a blockchain.${roadmap.goalsFinal ? '' : ' <b>These targets are a first draft. The final ones will be here before the coin starts.</b>'}</p>
+        <p class="fund__f"><b>The prices are predictions, not set in stone.</b> Nobody knows yet what a part will really cost. The crew may start on one right away, long before the fund gets there.</p>
+        <p class="fund__f">Updated ${date(roadmap.updated)}. The team types the fund in by hand. Nothing here reads a blockchain.</p>
       </div>
 
       <ol class="eras">${v.eras.map(eraRow).join('')}</ol>
@@ -266,8 +274,8 @@ const QA: [string, string][] = [
   ['Do I need the coin to play?', 'No. The game has no wallet in it and never asks for one. Open it and play.'],
   ['Is anything on chain?', 'The game is not. Gifts, badges and your save stay in your browser. The coin will be, like any memecoin. The two only meet in one place: the build fund.'],
   ['What do the fees pay for?', 'Building the next era on the roadmap. The bar shows how much is in the fund and what it unlocks. The build log shows what was made. Night One was finished before the coin, without any money from it.'],
-  ['When does the next era come out?', 'When the fund reaches its target and the work is done. No dates. The bar moves or it does not.'],
-  ['Who decides what gets built?', 'The team, for now. Votes by players are planned for Era 5.'],
+  ['When does the next era come out?', 'When it works. No dates. The prices on the roadmap are predictions: nobody knows yet what a part will really cost, and the crew may start before the fund gets there.'],
+  ['Who decides what gets built?', 'The team, for now. Votes by players are planned for Era 5. In the Endgame, the plan is that the holders of the coin decide.'],
   ['Is it really made by AI?', 'Yes: the code, the 3D models, the letters, the music and this page. Santa’s voice in the film is AI too. One person gives the orders and sends the bad ideas back.'],
   ['Can I see the code?', 'Yes, all of it. The game is open source under the MIT licence. The GitHub button is at the top of this page.'],
   ['Will the coin make me money?', 'Do not count on it. It is a memecoin. It comes with no promise of profit, value or use, and buying it is not an investment in this game.'],
@@ -285,8 +293,8 @@ function questions() {
 
 /** Contract and social slots: the values live in links.ts. Leave them null until they are real. */
 function footer() {
-  const slot = (k: string, x: string | null, link: boolean) =>
-    `<div><dt>${k}</dt><dd>${x ? (link ? `<a href="${esc(x)}" rel="noopener">${esc(x.replace(/^https?:\/\//, ''))}</a>` : `<code>${esc(x)}</code><button type="button" data-copy="${esc(x)}">Copy</button>`) : 'Not announced yet'}</dd></div>`;
+  const slot = (k: string, x: string | null, link: boolean, words?: string) =>
+    `<div><dt>${k}</dt><dd>${x ? (link ? `<a href="${esc(x)}" rel="noopener">${esc(words ?? x.replace(/^https?:\/\//, ''))}</a>` : `<code>${esc(x)}</code><button type="button" data-copy="${esc(x)}">Copy</button>`) : 'Not announced yet'}</dd></div>`;
   return `
   <footer class="end">
     <canvas class="end__sky" aria-hidden="true"></canvas>
@@ -294,7 +302,7 @@ function footer() {
       ${logo()}
       <p class="end__p">Somebody has to get coal.</p>
       ${btn('red huge', PLAY, 'Play now')}
-      <dl class="slots">${slot('Contract', links.contractAddress, false)}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}${slot('All the code', links.github, true)}</dl>
+      <dl class="slots">${slot('Contract', links.contractAddress, false)}${links.contractAddress ? slot('pump.fun', pumpFun(links.contractAddress), true, 'The coin’s page') : ''}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}${slot('All the code', links.github, true)}</dl>
       <p class="slots__n">${links.contractAddress ? 'This page is the only place to copy the address from.' : 'There is no coin address yet. If somebody sends you one, it is fake. The real one will be on this page.'}</p>
       <div class="legal">
         <p><b class="adult">18+</b> Santa Mode is a parody for adults. Every character is made up; no real people or projects are shown.</p>

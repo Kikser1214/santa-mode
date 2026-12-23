@@ -5,9 +5,8 @@
 //                 Update it whenever the team tallies fees. Plain number, no commas.
 //  2. `goal`    : CUMULATIVE amount at which an era is fully funded
 //                 (era 3 funds once `raised` >= eras[3].goal). Must go up era by era.
+//                 null = no price: the era comes after everything before it. Only the last ones.
 //  3. `shipped` : flip to true when that era is live in the game. Its picture turns from blueprint to colour.
-//  4. `goalsFinal`: set to true once the real targets are announced;
-//                 while false the site shows "targets provisional".
 //
 //  Testing overrides (never used in production links):
 //    index.html?raised=40000        pretend this much is raised
@@ -23,8 +22,8 @@ export interface Era {
   pitch: string;
   /** What the picture shows (for people who cannot see it). Pictures: public/site/era-<id>.webp and era-<id>-blue.webp */
   picture: string;
-  /** Cumulative funding target. PLACEHOLDER values until the team decides. */
-  goal: number;
+  /** Cumulative funding target: a prediction, and the page says so. null = no price, it comes after the rest. */
+  goal: number | null;
   shipped: boolean;
   /** What ships in this era. */
   ships: string[];
@@ -36,7 +35,6 @@ export interface RoadmapData {
   currencyPrefix: string;
   /** Shown after amounts, e.g. " USD". Leave "" if the prefix is enough. */
   currencySuffix: string;
-  goalsFinal: boolean;
   /** Date the `raised` number was last updated, YYYY-MM-DD. */
   updated: string;
   eras: Era[];
@@ -46,10 +44,9 @@ export const roadmap: RoadmapData = {
   raised: 0,
   currencyPrefix: '$',
   currencySuffix: '',
-  goalsFinal: false,
-  updated: '2026-12-22',
+  updated: '2026-12-23',
 
-  // PLACEHOLDER GOALS: round numbers so nobody mistakes them for real targets.
+  // Predictions by the boss (2026-12-23), not set in stone: nobody knows what an era will really cost.
   eras: [
     {
       id: 0,
@@ -74,7 +71,7 @@ export const roadmap: RoadmapData = {
       tagline: 'The North Pole gets a boss, a union and a basement.',
       pitch: 'Running the workshop gets deeper. Somebody else is in charge of you now, and the elves have a lawyer.',
       picture: 'Baba Mrazica behind a big desk, elves on a picket line, and a trapdoor to a glowing basement market',
-      goal: 25_000,
+      goal: 1_000,
       shipped: false,
       ships: [
         'Baba Mrazica takes over the floor. She gives the orders, you take the blame',
@@ -88,7 +85,7 @@ export const roadmap: RoadmapData = {
       tagline: 'Everyone who hates Christmas finally talks to each other.',
       pitch: 'Real opponents with plans of their own, all year long, and boss fights on the Night.',
       picture: 'A mothership pulling gifts off a snowy roof, the Humbug at his snow cannon, and horned Krampus with a sack',
-      goal: 75_000,
+      goal: 2_000,
       shipped: false,
       ships: [
         'The Humbug’s own campaign: sabotage all year, a showdown on the 24th',
@@ -99,25 +96,11 @@ export const roadmap: RoadmapData = {
     },
     {
       id: 3,
-      name: 'The World',
-      tagline: 'One city was the tutorial.',
-      pitch: 'A map with continents. You choose where to fly, and every place is different to fly over.',
-      picture: 'A globe covered in snow and landmarks, with Santa’s sleigh flying around it',
-      goal: 150_000,
-      shipped: false,
-      ships: [
-        'Continents, each with its own city, letters and customs',
-        'Time zones: you race a sunrise that keeps moving',
-        'Air defence, which has opinions about sleighs without papers',
-      ],
-    },
-    {
-      id: 4,
       name: 'Multiplayer',
       tagline: 'Other Santas want the same chimneys.',
       pitch: 'Fly with friends, or against them.',
       picture: 'Three sleighs in different colours racing for one chimney, with presents and coal in the air',
-      goal: 300_000,
+      goal: 5_000,
       shipped: false,
       ships: [
         'Santa against Santa over the same roofs',
@@ -127,12 +110,26 @@ export const roadmap: RoadmapData = {
       ],
     },
     {
+      id: 4,
+      name: 'The World',
+      tagline: 'One city was the tutorial.',
+      pitch: 'A map with continents. You choose where to fly, and every place is different to fly over.',
+      picture: 'A globe covered in snow and landmarks, with Santa’s sleigh flying around it',
+      goal: 10_000,
+      shipped: false,
+      ships: [
+        'Continents, each with its own city, letters and customs',
+        'Time zones: you race a sunrise that keeps moving',
+        'Air defence, which has opinions about sleighs without papers',
+      ],
+    },
+    {
       id: 5,
       name: 'Living Game',
       tagline: 'The letters start coming from you.',
       pitch: 'Players write the letters, vote on what gets built, and keep the holidays fighting all year.',
       picture: 'A giant letter machine fed by elves, a ballot box and a small stage with holiday flags',
-      goal: 600_000,
+      goal: 25_000,
       shipped: false,
       ships: [
         'Write a letter. It lands in another player’s December',
@@ -146,7 +143,7 @@ export const roadmap: RoadmapData = {
       tagline: 'The aliens had a point. Time to visit.',
       pitch: 'A second home on the Moon, and customers on Mars.',
       picture: 'A moon base workshop with domes, a candy cane rocket and a reindeer in a space helmet',
-      goal: 1_200_000,
+      goal: 50_000,
       shipped: false,
       ships: [
         'A workshop on the Moon',
@@ -157,15 +154,15 @@ export const roadmap: RoadmapData = {
     {
       id: 7,
       name: 'Endgame',
-      tagline: 'Every Christmas, every Santa, all at once.',
-      pitch: 'Go back and fix the years you ruined. Or ruin them properly.',
+      tagline: 'From here on, the holders give the orders.',
+      pitch: 'By then nobody can guess what the game needs next. The plan: the people who hold the coin decide what gets built.',
       picture: 'A giant broken pocket watch with several different Santas stepping out of it',
-      goal: 2_500_000,
+      goal: null,
       shipped: false,
       ships: [
-        'Time travel to your own broken promises',
-        'Santas from other universes, including the ones who went corporate',
-        'North Poles run by players',
+        'Holders decide what the crew builds',
+        'An idea to start with: time travel to your own broken promises',
+        'Another one: Santas from other universes, including the ones who went corporate',
       ],
     },
   ],

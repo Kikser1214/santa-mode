@@ -68,6 +68,20 @@ a.sx-btn { text-decoration: none; }
 .hero__cta .pale { min-height: 76px; }
 .hero__cta .pale .lb { font-size: 20px; }
 .hero__fine { margin-top: 18px; font-size: 15px; text-shadow: 0 1px 6px var(--ink); }
+.coin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; width: fit-content; max-width: 100%; margin-top: 20px; padding: 12px 14px 14px 18px; border-radius: 18px; background: var(--ink); }
+.coin__k { width: 100%; font-size: 15px; font-weight: 700; color: #c4d2f0; }
+.coin code { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; user-select: all; }
+.coin__b { display: flex; gap: 8px; }
+.coin button, .coin a { display: grid; place-items: center; min-height: 44px; padding: 4px 16px; border: 0; border-radius: 12px; font: 800 16px/1 var(--sans); text-decoration: none; cursor: pointer; }
+.coin button { min-width: 88px; background: var(--gold); color: var(--ink); }
+.coin a { background: var(--cream); color: var(--ink); }
+@media (min-width: 1000px) {
+  /* in the empty sky on the right, so it is on the first screen however low the window is */
+  .coin { position: absolute; right: calc(var(--pad) + min(0px, (1640px - 100vw) / 2)); top: 84px; margin: 0; max-width: 480px; }
+}
+@media (max-width: 999px) {
+  .hero:has(.coin) .hero__in { padding-bottom: 300px; }
+}
 .now { position: absolute; z-index: 4; right: var(--pad); bottom: clamp(56px, 8vw, 124px); display: grid; gap: 6px; padding: 14px 20px 16px; background: var(--ink); border-radius: 18px; text-decoration: none; font-size: 16px; }
 .now:hover { background: var(--navy); }
 .now__a, .now__b { display: flex; align-items: center; gap: 8px; }
@@ -232,6 +246,7 @@ a.sx-btn { text-decoration: none; }
 .fund__n span { font-size: 19px; }
 .fund__f { margin-top: 20px; font-size: 16px; color: var(--ice); }
 .fund__f b { color: var(--gold); }
+.fund__f + .fund__f { margin-top: 6px; }
 .bar { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 26px; }
 .bar__s { text-decoration: none; }
 .bar__s b { display: block; margin-top: 9px; font: 900 15px/1.15 var(--chunk); }

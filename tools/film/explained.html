@@ -240,7 +240,7 @@
   // 61.3 - 66.95   what comes next, still on paper
   const plan = el('layer blue');
   const tag = el('chip', 'Plans. Not built yet.', 'left:64px;top:560px;background:#1f45b5;border-color:#dbe9ff;color:#dbe9ff;font-family:Segoe UI,system-ui;font-weight:700;font-size:26px', plan);
-  const ERAS = [[2, 'New enemies', 61.25, 62.3], [3, 'New cities', 62.3, 63.35], [4, 'Other Santas', 63.35, 64.65], [6, 'The Moon', 64.65, 66.95]].map(([n, name, a, b], i) => {
+  const ERAS = [[2, 'New enemies', 61.25, 62.3], [4, 'New cities', 62.3, 63.35], [3, 'Other Santas', 63.35, 64.65], [6, 'The Moon', 64.65, 66.95]].map(([n, name, a, b], i) => {
     const e = el('', '', 'position:absolute;inset:0', plan);
     const im = document.createElement('img');
     const ok = (CFG.eras ?? {})[n];

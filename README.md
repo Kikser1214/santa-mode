@@ -6,12 +6,12 @@
 
 ![The town goes up month by month, from empty snow to a lit Christmas town](docs/media/builds-itself.webp)
 
-An AI crew makes this game: the code, the 3D models, the letters, the music. A memecoin will pay for more of it. Its trading fees go into a build fund, and each time the fund reaches a target, the crew builds the next part of the roadmap.
+An AI crew makes this game: the code, the 3D models, the letters, the music. A memecoin pays for more of it. Its trading fees go into a build fund, and as it fills up, the crew builds the next parts of the roadmap.
 
 **Where it stands today**
 
 - The first part, Night One, is finished. You can play it from January to Christmas morning, up to five years in a row.
-- **The coin is not out yet.** There is no contract address. If somebody sends you one, it is fake.
+- **The coin’s contract address** is `HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump` ([on pump.fun](https://pump.fun/coin/HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump)). Any other address is fake.
 - Night One was built before the coin, without any money from it.
 
 [How it builds itself](#how-it-builds-itself) · [Roadmap](#the-roadmap) · [The game](#the-game) · [Run it](#run-it) · [Inside the code](#inside-the-code) · [Take part](#take-part) · [The coin](#the-coin-plainly)
@@ -22,7 +22,7 @@ An AI crew makes this game: the code, the 3D models, the letters, the music. A m
 
 1. **The coin trades.** Every trade pays a small fee.
 2. **The fund fills up.** The fees go into the build fund. The team counts them and types the total into [`src/site/roadmap.ts`](src/site/roadmap.ts). The bar on the website follows that number.
-3. **The crew gets to work.** When the fund reaches the next target, the AI agents get the job.
+3. **The crew gets to work.** The AI agents get the next job on the roadmap.
 4. **You play it.** The new part goes into the game and into this repository. Then the bar starts on the next one.
 
 ### Who does what
@@ -52,13 +52,13 @@ An AI crew makes this game: the code, the 3D models, the letters, the music. A m
 | ✅ | **Night One** | The game you can play today |
 | 1 | **The Firm** | Baba Mrazica takes over the workshop floor. An elf union. A black market in the basement |
 | 2 | **Enemies** | The Humbug fights you all year. Alien motherships, Krampus, rival holidays |
-| 3 | **The World** | Continents with their own cities and letters, and a sunrise that keeps moving |
-| 4 | **Multiplayer** | Santa against Santa over the same roofs, or several in one sleigh |
+| 3 | **Multiplayer** | Santa against Santa over the same roofs, or several in one sleigh |
+| 4 | **The World** | Continents with their own cities and letters, and a sunrise that keeps moving |
 | 5 | **Living Game** | Players write the letters and vote on what gets built |
 | 6 | **Space** | A workshop on the Moon, customers on Mars |
-| 7 | **Endgame** | Go back in time and fix the years you ruined |
+| 7 | **Endgame** | The plan: the holders of the coin decide what gets built |
 
-Each part has a funding target. The targets now in [`src/site/roadmap.ts`](src/site/roadmap.ts) are a first draft, and the final ones will be there before the coin starts. There are no dates. A part starts when it is paid for and comes out when it works.
+The prices on the [website](https://santamode.fun/#roadmap) (and in [`src/site/roadmap.ts`](src/site/roadmap.ts)) are predictions, not set in stone. Nobody knows yet what a part will really cost, and the crew may start on one long before the fund gets there. There are no dates. A part comes out when it works.
 
 ## The game
 
@@ -140,14 +140,14 @@ Changing a model needs [Blender](https://www.blender.org) 5.2: `node tools/art.m
 ## Take part
 
 - **Found a bug?** Open an issue. Say what you did, what happened, and which browser you use.
-- **Have an idea?** Open an issue for that too. For now the team decides what gets built. Votes by players are planned for part 5.
+- **Have an idea?** Open an issue for that too. For now the team decides what gets built. Votes by players are planned for part 5, and in part 7 the plan is that the holders of the coin decide.
 - **Want to change something?** Send a pull request. Run `npm test` and `npm run typecheck` first, and keep it to one thing.
 
 House rules for anything that goes into the game: no real people, coins or brands, no slurs, nothing sexual. Everybody in it is a made-up adult. The joke is what somebody does, never what they look like.
 
 ## The coin, plainly
 
-- It is not out yet. When it is, the address will be in [`src/site/links.ts`](src/site/links.ts) and on the website. Do not trust any other source.
+- The contract address is `HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump`. It is also in [`src/site/links.ts`](src/site/links.ts) and on [the website](https://santamode.fun/). Do not trust any other source.
 - You do not need it to play, and the game never asks for a wallet.
 - It is a memecoin. It comes with no promise of profit, value or use, and buying it is not an investment in this game.
 - Nothing here is financial advice.

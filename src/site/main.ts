@@ -123,8 +123,15 @@ $$<HTMLButtonElement>('.peek').forEach((b) =>
 );
 $$<HTMLButtonElement>('[data-copy]').forEach((b) =>
   b.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(b.dataset.copy!).catch(() => {});
-    b.textContent = 'Copied';
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy!);
+      b.textContent = 'Copied';
+      setTimeout(() => (b.textContent = 'Copy'), 2000);
+    } catch {
+      // some in-app browsers refuse: mark the address instead, ready to copy by hand
+      const code = b.closest('.coin, dd')?.querySelector('code');
+      if (code) getSelection()?.selectAllChildren(code);
+    }
   }),
 );
 
