@@ -12,7 +12,7 @@ const size = tall ? { width: 750, height: 840 } : { width: 1200, height: 675 };
 const open = async (url, view = size, dsf = 1.5) => {
   const page = await browser.newPage({ viewport: view, deviceScaleFactor: dsf });
   page.on('pageerror', (e) => console.log('pageerror', e.message));
-  await page.goto(BASE + url);
+  await page.goto(BASE + url + '&quality=high');
   await page.waitForFunction(() => window.__ready === true, null, { timeout: 40000 });
   return page;
 };

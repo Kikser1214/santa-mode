@@ -20,10 +20,10 @@ def save(im,name):
         if b.tell()<=70*1024: break
     open(OUT+name+'.webp','wb').write(b.getvalue()); print(name,im.size,b.tell()//1024,'KB q',q)
 W=(1200,675); T=(750,840)
-save(cut('gifts',W,pop=1.08),'gifts'); save(cut('gifts-t',T,(0,.06,1,1),1.08),'gifts-t')
-save(cut('choice',W,pop=1.08),'choice'); save(cut('choice-t',T,(.03,.06,.99,.94),1.16),'choice-t')
-save(cut('trouble-0',W,pop=1.1),'trouble'); save(cut('trouble-0-t',T,pop=1.1),'trouble-t')
-save(cut('numbers',W,(0,0,.8,.8),1.05),'numbers'); save(cut('numbers-t',T,(0,0,.85,.85),1.05),'numbers-t')
+save(cut('gifts',W),'gifts'); save(cut('gifts-t',T,(0,.06,1,1)),'gifts-t')
+save(cut('choice',W),'choice'); save(cut('choice-t',T,(.03,.06,.99,.94)),'choice-t')
+save(cut('trouble-0',W),'trouble'); save(cut('trouble-0-t',T),'trouble-t')
+save(cut('numbers',W,(0,0,.8,.8)),'numbers'); save(cut('numbers-t',T,(0,0,.85,.85)),'numbers-t')
 save(cut('mail',W),'mail'); save(cut('mail-t',T),'mail-t')
 save(cut('night-8',W,(.07,.14,.93,1),1.08),'night'); save(cut('night-8-t',T,(.08,.16,.92,1),1.08),'night-t')
 def four(size,parts,name):
@@ -36,5 +36,5 @@ def four(size,parts,name):
         k=cut(n,(w,round(w*.72)),(.3,-.005,.7,.395)); S.paste(k.resize((1,1)).resize((w,h)),at)
         S.paste(k.getpixel((3,k.height-3)),(at[0],at[1],at[0]+w,at[1]+h)); S.paste(k,at)
     save(S,name)
-four(W,[('summer',(.1,.12,.9,.95),1.06),('letter',(.18,.18,.82,.76),1),('night-8',(.22,.28,.78,.86),1.08),('grade-0',(.14,.005,.64,.393),1)],'year')
-four(T,[('summer-t',(.1,.1,.9,1),1.06),('mail-t',(.0,.13,1,.8),1),('night-8-t',(.18,.22,.82,.9),1.08),('grade-0',None,1)],'year-t')
+four(W,[('summer',(.1,.12,.9,.95),1),('letter',(.18,.18,.82,.76),1),('night-8',(.22,.28,.78,.86),1.08),('grade-0',(.14,.005,.64,.393),1)],'year')
+four(T,[('summer-t',(.1,.1,.9,1),1),('mail-t',(.0,.13,1,.8),1),('night-8-t',(.18,.22,.82,.9),1.08),('grade-0',None,1)],'year-t')

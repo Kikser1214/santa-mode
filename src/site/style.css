@@ -138,9 +138,11 @@ a.sx-btn { text-decoration: none; }
 .desk__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 84px; align-items: center; }
 .desk__row .sx-btn { padding-inline: 8px; }
 .desk__row .sx-btn.green { --face: #14803f; }
+/* the button after the verdict is as wide as its words */
+.desk__row > .desk__result + .sx-btn { justify-self: start; padding-inline: 24px; }
 .nav .sx-btn.red { --face: #cf1f35; }
 .desk__row .lb { font-size: clamp(17px, 1.8vw, 23px); }
-.desk__result { grid-column: span 2; display: flex; gap: 16px; align-items: center; font-size: 16px; line-height: 1.35; }
+.desk__result { display: flex; gap: 16px; align-items: center; font-size: 16px; line-height: 1.35; }
 .desk__result .sx-stamp { font-size: 21px; --c: #ff6c7c; flex: none; }
 .desk__result .sx-stamp.green { --c: #4fe08c; }
 .desk__result .pays { margin-top: 8px; }
@@ -150,8 +152,8 @@ a.sx-btn { text-decoration: none; }
 .desk__end b { font: 900 46px/1 var(--chunk); color: var(--gold); }
 .desk__end p { font-weight: 700; }
 .desk__small { font-size: 16px; opacity: 0.9; font-weight: 500 !important; }
-.desk__row:has(> :nth-child(2):last-child) { grid-template-columns: 1fr 1fr; }
-.desk__row:has(> .desk__result) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.desk__row:not(:has(> .desk__result)):has(> :nth-child(2):last-child) { grid-template-columns: 1fr 1fr; }
+.desk__row:has(> .desk__result) { grid-template-columns: minmax(0, 1fr); }
 
 .grades { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(24px, 3.5vw, 44px); border-radius: 32px; background: var(--ink); color: var(--cream); }
 .grades p { margin-top: 10px; }
@@ -344,8 +346,6 @@ a.sx-btn { text-decoration: none; }
   .era .era__pic { order: 1 !important; grid-column: 2; }
   .era .era__t { order: 2; grid-column: 2; padding: 4px 0 56px; }
   .desk__stage { min-height: 400px; }
-  .desk__result { grid-column: 1 / -1; }
-  .desk__row:has(> .desk__result) { grid-template-columns: minmax(0, 1fr); }
   .desk__row .sb { display: none; }
   .desk__row .sx-btn, .try__btns .sx-btn { gap: 6px; }
   .desk__row .sx-i, .try__btns .sx-i { width: 24px; height: 24px; }
@@ -360,4 +360,10 @@ a.sx-btn { text-decoration: none; }
   html { scroll-behavior: auto; }
   .era__col, .mt__bar i { transition: none; }
   .train svg { animation-play-state: paused; }
+}
+
+/* the smallest phones: six grades side by side */
+@media (max-width: 359px) {
+  .g { width: 48px; height: 62px; font-size: 28px; }
+  .try__btns .sx-i { display: none; }
 }
