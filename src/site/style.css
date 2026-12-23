@@ -50,6 +50,10 @@ a.sx-btn { text-decoration: none; }
 .nav nav { display: flex; gap: 6px; margin-left: auto; }
 .nav nav a { padding: 10px 12px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 16px; text-shadow: 0 1px 4px rgba(10, 16, 38, 0.8); }
 .nav nav a:hover { background: rgba(255, 246, 230, 0.16); }
+.nav__so { display: flex; gap: 4px; }
+.nav__so a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: inherit; }
+.nav__so a:hover { background: rgba(255, 246, 230, 0.16); }
+.nav__so svg { width: 26px; height: 26px; fill: currentColor; filter: drop-shadow(0 1px 3px rgba(10, 16, 38, 0.8)); }
 .nav .sx-btn { min-height: 44px; padding: 4px 20px 6px; border-radius: 15px; --drop: 5px; }
 
 /* ------------------------------------------------------------ hero */
@@ -304,7 +308,8 @@ a.sx-btn { text-decoration: none; }
 }
 @media (max-width: 1020px) {
   .nav nav { display: none; }
-  .nav .sx-btn { margin-left: auto; }
+  .nav__so { margin-left: auto; }
+  .nav { gap: 12px; }
   .what__grid, .step, .step--mail, .entry { grid-template-columns: minmax(0, 1fr); }
   .step--flip .clip { order: 0; }
   .step--mail .step__t { order: -1; }

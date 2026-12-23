@@ -4,6 +4,7 @@ import { BADGES } from '../sim';
 import { BAL, TOWN } from '../sim/config';
 import { letterOffer } from '../sim/inbox';
 import { DEMO_LETTERS, outcome } from './letters';
+import { links } from './links';
 import { renderPage } from './page';
 import { computeRoadmap } from './progress';
 import { roadmap } from './roadmap';
@@ -18,6 +19,24 @@ describe('the page can be read without a browser', () => {
     for (const l of DEMO_LETTERS) expect(plain).toContain(l.text);
     expect(plain).toContain('Will the coin make me money?');
     expect(plain).not.toMatch(/undefined|NaN|\[object/);
+  });
+});
+
+describe('the links go where they say', () => {
+  it('has whole, clean addresses', () => {
+    if (links.x) expect(links.x).toMatch(/^https:\/\/x\.com\/\w{1,15}$/);
+    if (links.telegram) expect(links.telegram).toMatch(/^https:\/\/t\.me\/[\w+]+$/);
+  });
+  it('shows X at the top as soon as it is filled in, and not before', () => {
+    const was = links.x;
+    try {
+      links.x = null;
+      expect(renderPage()).not.toContain('Santa Mode on X');
+      links.x = 'https://x.com/example';
+      expect(renderPage().match(/href="https:\/\/x\.com\/example"/g)).toHaveLength(2);
+    } finally {
+      links.x = was;
+    }
   });
 });
 

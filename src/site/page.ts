@@ -20,6 +20,18 @@ const btn = (cls: string, href: string, label: string, sub = '') =>
   `<a class="sx-btn ${cls}" href="${href}"><span class="tx"><span class="lb">${label}</span>${sub ? `<span class="sb">${sub}</span>` : ''}</span></a>`;
 const logo = (tag = 'div') => `<${tag} class="logo" role="img" aria-label="Santa Mode"><span class="a" aria-hidden="true"><i class="hat">${HAT}</i>Santa</span><span class="b" aria-hidden="true">Mode</span></${tag}>`;
 
+const MARKS = {
+  X: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  Telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M21.900 3.600 1.900 11.300c-.9.4-.9 1.600.1 1.900l4.900 1.500 1.900 5.900c.3.9 1.400 1 2 .3l2.700-3 5 3.700c.7.5 1.600.1 1.800-.7l3-15.800c.2-1-.6-1.800-1.400-1.500zM9.300 14.400l8.600-6.600-6.700 7.600-.3 3z"/></svg>',
+};
+/** Round buttons to the places outside. Only the ones that exist in links.ts. */
+const social = () =>
+  (['X', 'Telegram'] as const)
+    .map((k) => [k, { X: links.x, Telegram: links.telegram }[k]] as const)
+    .filter(([, url]) => url)
+    .map(([k, url]) => `<a href="${esc(url!)}" rel="noopener" aria-label="Santa Mode on ${k}" title="${k}">${MARKS[k]}</a>`)
+    .join('');
+
 /** A bank of snow in the colour of the next section, drawn over the bottom edge of this one. */
 const drift = (color: string, flip = false) =>
   `<svg class="drift${flip ? ' drift--flip' : ''}" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="${color}" d="M0 74C90 38 190 30 300 52s170 46 290 30S800 18 930 26s180 62 290 58 160-40 220-52v89H0z"/></svg>`;
@@ -31,6 +43,7 @@ function nav() {
   <header class="nav">
     <a class="nav__brand" href="#top" aria-label="Santa Mode, back to top">${logo('span')}</a>
     <nav aria-label="Sections"><a href="#game">The game</a><a href="#builds">How it builds itself</a><a href="#log">Build log</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a></nav>
+    <div class="nav__so">${social()}</div>
     ${btn('red small', PLAY, 'Play')}
   </header>`;
 }

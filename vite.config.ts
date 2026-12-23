@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { links } from './src/site/links.ts';
 
 const page = (name: string) => fileURLToPath(new URL(`./${name}.html`, import.meta.url));
 
@@ -23,6 +24,18 @@ const zipModels = () => {
   };
 };
 
+/** The X account in link previews, once there is one in src/site/links.ts. */
+const siteAddress = (): Plugin => ({
+  name: 'site-address',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) => ({
+      html,
+      tags: links.x && html.includes('twitter:card') ? [{ tag: 'meta', attrs: { name: 'twitter:site', content: '@' + links.x.split('/').pop() }, injectTo: 'head' as const }] : [],
+    }),
+  },
+});
+
 /** Write the website's text into index.html, so it can be read without running a script (Google, AI tools, link readers). */
 const readablePage = (): Plugin => ({
   name: 'readable-page',
@@ -40,7 +53,7 @@ const readablePage = (): Plugin => ({
 });
 
 export default defineConfig({
-  plugins: [readablePage(), zipModels()],
+  plugins: [siteAddress(), readablePage(), zipModels()],
   server: { port: 5190, strictPort: true, host: '127.0.0.1' },
   build: {
     target: 'es2022',

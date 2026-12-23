@@ -6,6 +6,7 @@
 
 export interface SiteLinks {
   contractAddress: string | null;
+  /** Full address, https://x.com/name. Filling it in puts X at the top, at the bottom and in link previews. */
   x: string | null;
   telegram: string | null;
   /** The source code. */
@@ -14,7 +15,7 @@ export interface SiteLinks {
 
 export const links: SiteLinks = {
   contractAddress: null,
-  x: null,
+  x: 'https://x.com/Santamodegame',
   telegram: null,
   github: 'https://github.com/Kikser1214/santa-mode',
 };
