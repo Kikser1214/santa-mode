@@ -23,8 +23,8 @@ export const pumpFun = (address: string) => `https://pump.fun/coin/${address}`;
 
 export const links: SiteLinks = {
   site: 'https://santamode.fun',
-  ticker: 'SMODE',
-  contractAddress: 'HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump',
+  ticker: 'SLOP',
+  contractAddress: null,
   x: 'https://x.com/Santamodegame',
   telegram: null,
   github: 'https://github.com/Kikser1214/santa-mode',

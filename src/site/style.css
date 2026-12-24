@@ -36,7 +36,8 @@ a.sx-btn { text-decoration: none; }
 .logo { position: relative; display: inline-grid; justify-items: start; font-family: var(--chunk); font-weight: 900; line-height: 0.82; letter-spacing: -0.045em; text-transform: uppercase; rotate: -3deg; font-size: 100px; }
 .logo > span { position: relative; display: block; -webkit-text-stroke: 0.11em var(--ink); paint-order: stroke fill; }
 .logo .a { color: var(--cream); text-shadow: 0 0.03em 0 #b9142a, 0 0.055em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.13em 0 var(--ink); z-index: 1; }
-.logo .b { color: var(--gold); margin-left: 0.5em; text-shadow: 0 0.03em 0 #a35c00, 0 0.055em 0 #a35c00, 0 0.08em 0 #a35c00, 0 0.13em 0 var(--ink); }
+.logo .b { color: #a4ee3f; margin-left: 0.5em; text-shadow: 0 0.03em 0 #4f9d12, 0 0.055em 0 #4f9d12, 0 0.08em 0 #4f9d12, 0 0.13em 0 var(--ink); z-index: 1; }
+.logo .c { margin-top: 0.12em; font-size: 0.56em; color: var(--cream); text-shadow: 0 0.04em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.12em 0 #b9142a, 0 0.2em 0 var(--ink); -webkit-text-stroke-width: 0.17em; }
 .logo .hat { position: absolute; left: -0.16em; top: -0.3em; width: 0.8em; rotate: -16deg; -webkit-text-stroke: 0; }
 .logo .hat svg { display: block; overflow: visible; }
 
@@ -47,6 +48,7 @@ a.sx-btn { text-decoration: none; }
 .nav--on .nav__brand { opacity: 1; pointer-events: auto; }
 .nav__brand .logo { font-size: 23px; }
 .nav__brand .logo > span { -webkit-text-stroke-width: 0.16em; }
+.nav__brand .logo .c { display: none; }
 .nav nav { display: flex; gap: 6px; margin-left: auto; }
 .nav nav a { padding: 10px 12px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 16px; text-shadow: 0 1px 4px rgba(10, 16, 38, 0.8); }
 .nav nav a:hover { background: rgba(255, 246, 230, 0.16); }
@@ -61,7 +63,7 @@ a.sx-btn { text-decoration: none; }
 .hero__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(10, 16, 38, 0.82), rgba(10, 16, 38, 0.5) 34%, transparent 62%), linear-gradient(180deg, rgba(10, 16, 38, 0.45), transparent 22%, transparent 70%, rgba(10, 16, 38, 0.5)); }
 .hero__in { position: relative; z-index: 2; max-width: 1640px; padding-top: 110px; padding-bottom: clamp(150px, 16vw, 210px); }
-.hero .logo { font-size: clamp(72px, 10.4vw, 158px); margin: 0 0 clamp(26px, 3vw, 44px) 0.12em; }
+.hero .logo { font-size: clamp(72px, min(8.6vw, 12.5vh), 132px); margin: 0 0 clamp(26px, 3vw, 44px) 0.12em; }
 .hero h1 { font-size: clamp(30px, 3.5vw, 50px); max-width: 13em; text-shadow: 0 2px 12px rgba(10, 16, 38, 0.6); }
 .hero__p { margin-top: 16px; max-width: 27em; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.45; text-shadow: 0 1px 8px rgba(10, 16, 38, 0.8); }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 30px; align-items: center; }

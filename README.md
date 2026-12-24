@@ -1,18 +1,19 @@
-# Santa Mode
+# Santa Slop Protocol
 
-**The Santa game that builds itself.** Run the North Pole for a year, then deliver everything you promised in one night. It is free, runs in a browser, and is not for children.
+**Santa gambled everything on shitcoins. Now AI agents are building him a game to win his empire back, by any means necessary.** The game is called Santa Mode, and it builds itself. Run the North Pole for a year, then deliver everything you promised in one night. It is free, runs in a browser, and is not for children.
 
 **[Play it now](https://santamode.fun/play.html)** · [Website](https://santamode.fun/) · [The 72-second explainer film](https://santamode.fun/media/explained.mp4)
 
 ![The town goes up month by month, from empty snow to a lit Christmas town](docs/media/builds-itself.webp)
 
-An AI crew makes this game: the code, the 3D models, the letters, the music. A memecoin pays for more of it. Its trading fees go into a build fund, and as it fills up, the crew builds the next parts of the roadmap.
+An AI crew makes this game: the code, the 3D models, the letters, the music. A memecoin, Santa Slop Protocol, is going to pay for more of it. There is no protocol. Its trading fees go into a build fund that pays for the AI agents, and as it fills up, they build the next parts of the roadmap.
 
 **Where it stands today**
 
 - The first part, Night One, is finished. You can play it from January to Christmas morning, up to five years in a row.
-- **The coin’s ticker** is $SMODE.
-- **The coin’s contract address** is `HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump` ([on pump.fun](https://pump.fun/coin/HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump)). Any other address is fake.
+- **The coin’s ticker** is $SLOP.
+- **The coin is not out yet**, so there is no contract address. If somebody sends you one, it is fake.
+- The first coin, $SMODE, is finished. It pays for nothing here, so please do not buy it.
 - Night One was built before the coin, without any money from it.
 
 [How it builds itself](#how-it-builds-itself) · [Roadmap](#the-roadmap) · [The game](#the-game) · [Run it](#run-it) · [Inside the code](#inside-the-code) · [Take part](#take-part) · [The coin](#the-coin-plainly)
@@ -148,7 +149,7 @@ House rules for anything that goes into the game: no real people, coins or brand
 
 ## The coin, plainly
 
-- The contract address is `HhPa9YastQenYotQPnYWfC48TryWHLnChCkziwRhpump`. It is also in [`src/site/links.ts`](src/site/links.ts) and on [the website](https://santamode.fun/). Do not trust any other source.
+- There is no contract address yet. When there is one, it will be here, in [`src/site/links.ts`](src/site/links.ts) and on [the website](https://santamode.fun/). Do not trust any other source.
 - You do not need it to play, and the game never asks for a wallet.
 - It is a memecoin. It comes with no promise of profit, value or use, and buying it is not an investment in this game.
 - Nothing here is financial advice.

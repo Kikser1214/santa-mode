@@ -18,7 +18,7 @@ const STATE: Record<EraView['state'], string> = { live: 'In the game', building:
 
 const btn = (cls: string, href: string, label: string, sub = '') =>
   `<a class="sx-btn ${cls}" href="${href}"><span class="tx"><span class="lb">${label}</span>${sub ? ` <span class="sb">${sub}</span>` : ''}</span></a>`;
-const logo = (tag = 'div') => `<${tag} class="logo" role="img" aria-label="Santa Mode"><span class="a" aria-hidden="true"><i class="hat">${HAT}</i>Santa</span><span class="b" aria-hidden="true">Mode</span></${tag}>`;
+const logo = (tag = 'div') => `<${tag} class="logo" role="img" aria-label="Santa Slop Protocol"><span class="a" aria-hidden="true"><i class="hat">${HAT}</i>Santa</span><span class="b" aria-hidden="true">Slop</span><span class="c" aria-hidden="true">Protocol</span></${tag}>`;
 
 const MARKS = {
   GitHub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
@@ -30,7 +30,7 @@ const social = () =>
   (['X', 'Telegram', 'GitHub'] as const)
     .map((k) => [k, { X: links.x, Telegram: links.telegram, GitHub: links.github }[k]] as const)
     .filter(([, url]) => url)
-    .map(([k, url]) => `<a href="${esc(url!)}" rel="noopener" aria-label="Santa Mode on ${k}" title="${k}">${MARKS[k]}</a>`)
+    .map(([k, url]) => `<a href="${esc(url!)}" rel="noopener" aria-label="Santa Slop Protocol on ${k}" title="${k}">${MARKS[k]}</a>`)
     .join('');
 
 /** The coin's address on the first screen. Nothing until links.ts has the real one. */
@@ -48,7 +48,7 @@ const drift = (color: string, flip = false) =>
 function nav() {
   return `
   <header class="nav">
-    <a class="nav__brand" href="#top" aria-label="Santa Mode, back to top">${logo('span')}</a>
+    <a class="nav__brand" href="#top" aria-label="Santa Slop Protocol, back to top">${logo('span')}</a>
     <nav aria-label="Sections"><a href="#game">The game</a><a href="#builds">How it builds itself</a><a href="#log">Build log</a><a href="#roadmap">Roadmap</a><a href="#questions">Questions</a></nav>
     <div class="nav__so">${social()}</div>
     ${btn('red small', PLAY, 'Play')}
@@ -62,8 +62,8 @@ function hero() {
     <video class="hero__v" muted loop playsinline aria-label="The North Pole town builds itself, month by month, from ruins to a glowing Christmas town"></video>
     <div class="hero__in wrap">
       ${logo()}
-      <h1>The Santa game that builds itself.</h1>
-      <p class="hero__p">Run the North Pole for a year. Fly one night. ${links.contractAddress ? 'An AI crew keeps building the next part, and the coin’s trading fees pay for it.' : 'An AI crew keeps building the next part. When the coin is out, its trading fees will pay for it.'}</p>
+      <h1>Santa gambled everything on shitcoins.</h1>
+      <p class="hero__p">The liquidators took the workshop. The cops have questions. If Christmas is ruined, everybody blames him. So AI agents are building him a game to win it all back, by any means necessary. ${links.contractAddress ? 'The coin’s trading fees pay their API bill.' : 'When the coin is out, its trading fees will pay their API bill.'}</p>
       <div class="hero__cta">${btn('red huge', PLAY, 'Play now')}<button type="button" class="sx-btn pale" data-watch><span class="tx"><span class="lb">Explain it to me</span> <span class="sb">1 minute film, with Santa</span></span></button></div>
       ${coin()}
       <p class="hero__fine"><b class="adult">18+</b> Runs in your browser. No download, no wallet.</p>
@@ -78,9 +78,9 @@ function hero() {
 
 function what() {
   const cards: [ArtName, string, string][] = [
-    ['gift', 'The game', 'You are Santa. You have one year to rebuild the North Pole, and one night to deliver the gifts. The letters come from crypto people. Some of them are lying.'],
+    ['gift', 'The game', 'It is called Santa Mode, and it builds itself. You are Santa. You have one year to rebuild the North Pole, and one night to deliver the gifts. The letters come from crypto people. Some of them are lying.'],
     ['gear', 'The builder', 'One person says what they want. A crew of AI agents does the rest: they make the models, write the code, test it and put it in the game.'],
-    ['bags', 'The coin', 'Santa Mode gets its own memecoin. Its trading fees go into a build fund. As the fund fills up, the crew builds the next parts of the roadmap.'],
+    ['bags', 'The coin', 'Santa Slop Protocol is a memecoin. There is no protocol. Its trading fees go into a build fund that pays for the AI agents. As it fills up, they build the next parts of the roadmap.'],
   ];
   return `
   <section class="what" id="what">
@@ -271,6 +271,7 @@ function road() {
 }
 
 const QA: [string, string][] = [
+  ['Is this AI slop?', 'Yes. AI made it, and it says so in the name. Play it and tell us if it is good slop.'],
   ['Do I need the coin to play?', 'No. The game has no wallet in it and never asks for one. Open it and play.'],
   ['Is anything on chain?', 'The game is not. Gifts, badges and your save stay in your browser. The coin will be, like any memecoin. The two only meet in one place: the build fund.'],
   ['What do the fees pay for?', 'Building the next era on the roadmap. The bar shows how much is in the fund and what it unlocks. The build log shows what was made. Night One was finished before the coin, without any money from it.'],
@@ -279,6 +280,7 @@ const QA: [string, string][] = [
   ['Is it really made by AI?', 'Yes: the code, the 3D models, the letters, the music and this page. Santa’s voice in the film is AI too. One person gives the orders and sends the bad ideas back.'],
   ['Can I see the code?', 'Yes, all of it. The game is open source under the MIT licence. The GitHub button is at the top of this page.'],
   ['Will the coin make me money?', 'Do not count on it. It is a memecoin. It comes with no promise of profit, value or use, and buying it is not an investment in this game.'],
+  ['What happened to $SMODE?', 'That was our first coin, from 23 December. It is finished: it pays for nothing here, so please do not buy it. The only coin of this project is the one on this page.'],
   ['Why 18+?', 'Crime, crude jokes, and a Santa who makes bad decisions on purpose. Everybody in it is made up. No real people or projects.'],
   ['What do I need to run it?', 'A browser, and a keyboard or a touch screen. A computer is best. The game turns its own graphics down if your machine gets slow, and you can overrule it behind the gear.'],
 ];
@@ -305,9 +307,9 @@ function footer() {
       <dl class="slots"><div><dt>Ticker</dt><dd>$${esc(links.ticker)}</dd></div>${slot('Contract', links.contractAddress, false)}${links.contractAddress ? slot('pump.fun', pumpFun(links.contractAddress), true, 'The coin’s page') : ''}${slot('X', links.x, true)}${slot('Telegram', links.telegram, true)}${slot('All the code', links.github, true)}</dl>
       <p class="slots__n">${links.contractAddress ? 'This page is the only place to copy the address from.' : 'There is no coin address yet. If somebody sends you one, it is fake. The real one will be on this page.'}</p>
       <div class="legal">
-        <p><b class="adult">18+</b> Santa Mode is a parody for adults. Every character is made up; no real people or projects are shown.</p>
+        <p><b class="adult">18+</b> Santa Slop Protocol and its game, Santa Mode, are a parody for adults. Every character is made up; no real people or projects are shown.</p>
         <p>The token is a memecoin for fun. It carries no promise of profit, value or utility, and buying it is not an investment in this game. Nothing in the game is on chain. Nothing here is financial advice.</p>
-        <p>© 2026 Santa Mode</p>
+        <p>© 2026 Santa Slop Protocol</p>
       </div>
     </div>
   </footer>`;

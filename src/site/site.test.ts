@@ -53,7 +53,8 @@ describe('the links go where they say', () => {
   it('tells README readers the same about the coin', () => {
     const readme = readFileSync('README.md', 'utf8');
     expect(readme).toContain('$' + links.ticker);
-    expect(renderPage().split('$' + links.ticker).length - 1).toBe(2);
+    // in the box on top once there is an address, and always at the bottom
+    expect(renderPage().split('$' + links.ticker).length - 1).toBe(links.contractAddress ? 2 : 1);
     if (links.contractAddress) {
       expect(readme).toContain(links.contractAddress);
       expect(readme).not.toMatch(/not out yet/);
@@ -63,7 +64,7 @@ describe('the links go where they say', () => {
     const was = links.x;
     try {
       links.x = null;
-      expect(renderPage()).not.toContain('Santa Mode on X');
+      expect(renderPage()).not.toContain('Santa Slop Protocol on X');
       links.x = 'https://x.com/example';
       expect(renderPage().match(/href="https:\/\/x\.com\/example"/g)).toHaveLength(2);
     } finally {
