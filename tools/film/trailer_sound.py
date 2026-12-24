@@ -5,25 +5,27 @@ import json, subprocess, sys
 import numpy as np
 D, SR = 'shots/film/trailer/', 48000
 FASTER = 1.1
-# name, from and to in the take, silence before it in the film
+# name, from and to in the take, silence before it in the film; 'slop' = from the second, short take (slop.mp3) with the new name
 LINES = [('santa', 0.0, 2.43, .10), ('bull', 2.77, 5.03, .12), ('then', 5.31, 5.93, .28), ('bear', 6.50, 7.74, .42), ('dip', 8.18, 9.18, .95), ('kept', 9.58, 10.68, .14),
          ('bet', 11.0, 12.10, .60), ('lev', 12.39, 13.28, .10), ('wages', 13.67, 15.22, 1.10), ('memes', 15.72, 16.92, .28), ('hat', 17.38, 19.36, .45), ('so', 19.71, 20.12, .35),
          ('year', 20.62, 22.56, .12), ('good', 23.12, 24.73, .18), ('bad', 25.02, 25.90, .14), ('pay', 26.45, 27.18, .16), ('police', 27.90, 29.84, .28), ('night', 30.26, 31.12, .18),
-         ('deliver', 31.43, 33.23, .10), ('game', 33.55, 34.25, 1.10), ('itself', 34.60, 35.88, .12), ('crew', 36.31, 38.44, .30), ('never', 38.66, 40.55, .10), ('mode', 41.03, 41.86, .75),
+         ('deliver', 31.43, 33.23, .10), ('game', 33.55, 34.25, 1.10), ('itself', 34.60, 35.88, .12), ('crew', 36.31, 38.44, .30), ('never', 38.66, 40.55, .10), ('mode', 0.05, 1.95, .75, 'slop'), ('none', 2.30, 3.84, .30, 'slop'),
          ('nfa', 42.19, 43.72, .16), ('obv', 44.0, 45.04, .22)]
 # how many words of the script each line has: the word times of the take run a little early, so they are laid over the real sound
-COUNT = [4, 8, 1, 3, 4, 3, 4, 2, 4, 3, 5, 1, 7, 4, 2, 2, 4, 3, 3, 3, 3, 6, 5, 2, 3, 1]
+COUNT = [4, 8, 1, 3, 4, 3, 4, 2, 4, 3, 5, 1, 7, 4, 2, 2, 4, 3, 3, 3, 3, 6, 5, 3, 4, 3, 1]
 TAIL = 1.45
 
 def voice():
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', D + 'voice.mp3', '-af', f'atempo={FASTER}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-    a = np.frombuffer(raw, np.float32)
+    def take(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{D}{n}.mp3', '-af', f'atempo={FASTER}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
+    takes = {n: take(n) for n in ('voice', 'slop')}
     words = json.load(open(D + 'words.json'))
+    k = next(i for i, w in enumerate(words) if w[0] == 'Mode.') - 1
+    words[k:k + 2] = json.load(open(D + 'slop-words.json'))  # instead of "Santa Mode."
     assert sum(COUNT) == len(words), (sum(COUNT), len(words))
     t, out, lines, w0 = 0.0, [], {}, 0
-    for (n, f, to, gap), many in zip(LINES, COUNT):
+    for (n, f, to, gap, *src), many in zip(LINES, COUNT):
         t += gap
-        piece = a[int(f / FASTER * SR):int(to / FASTER * SR)].copy()
+        piece = takes[src[0] if src else 'voice'][int(f / FASTER * SR):int(to / FASTER * SR)].copy()
         k = int(.012 * SR); piece[:k] *= np.linspace(0, 1, k); piece[-k:] *= np.linspace(1, 0, k)
         mine = words[w0:w0 + many]; w0 += many
         s0, s1, L = mine[0][1], mine[-1][2], len(piece) / SR

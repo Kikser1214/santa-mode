@@ -1,4 +1,4 @@
-// The trailer for X, one command: node tools/film/trailer.mjs   -> shots/film/trailer/santa-mode-trailer.mp4 (1920x1080, words on the picture)
+// The trailer for X, one command: node tools/film/trailer.mjs   -> shots/film/trailer/santa-slop-trailer.mp4 (1920x1080, words on the picture)
 //   first, when something is missing: art/trailer_bear.py (the bear), the scenes t-* and x-* of scenes.mjs, explained.mjs (hero pictures)
 //   --peek 1,4.2,7     only look: these moments on one sheet, shots/film/trailer/peek.jpg
 //   --from 6 --to 11   make only these seconds of picture new, then sound and encode as always      --sound   only sound and encode
@@ -10,7 +10,7 @@ import { encode, ffmpeg, flags, open, ROOT, run, WORK } from './rig.mjs';
 const f = flags();
 const FPS = 30;
 const DIR = `${ROOT}/shots/film/trailer`;
-const OUT = `${DIR}/santa-mode-trailer.mp4`;
+const OUT = `${DIR}/santa-slop-trailer.mp4`;
 const file = (p) => 'file:///' + p.replace(/\\/g, '/').replace(/ /g, '%20');
 
 // ------------------------------------------------------------ the times: everything hangs on Santa's words
@@ -31,7 +31,7 @@ t.wipe = [r(L.itself.a), r(L.itself.a + 0.72)];
 t.drop = r(t.night + 0.9);
 t.saucer = r(t.drop + 0.85);
 t.sun = r(t.saucer + 1.25);
-const caps = [['santa'], ['bull'], ['then'], ['bear'], ['dip'], ['kept'], ['bet'], ['lev'], ['wages'], ['memes'], ['hat'], ['so'], ['year'], ['good'], ['bad', 'pay'], ['police'], ['night'], ['deliver'], ['game'], ['itself'], ['crew'], ['never'], ['nfa'], ['obv']];
+const caps = [['santa'], ['bull'], ['then'], ['bear'], ['dip'], ['kept'], ['bet'], ['lev'], ['wages'], ['memes'], ['hat'], ['so'], ['year'], ['good'], ['bad', 'pay'], ['police'], ['night'], ['deliver'], ['game'], ['itself'], ['crew'], ['never'], ['none'], ['nfa'], ['obv']];
 const names = ['x-tired', 't-rich', 't-bear', 't-boom', 't-strike', 't-hat', 'x-year', 'x-sleigh', 'x-van', 'x-raid', 'x-takeoff', 'x-drop', 'x-saucer', 'x-sunrise', 'hero'];
 const count = Object.fromEntries(names.map((n) => [n, readdirSync(`${WORK}/${n}`).filter((x) => x.endsWith('.jpg')).length]));
 const site = f.site ?? readFileSync(`${ROOT}/src/site/links.ts`, 'utf8').match(/site: 'https:\/\/([^']+)'/)[1];
@@ -91,7 +91,7 @@ const CUES = [
   [t.raid, 'alarm', 0.9], [t.sign, 'event', 0.8],
   [t.night, 'boost', 1], [t.drop + 0.1, 'drop', 0.8], [t.drop + 0.6, 'deliver', 0.9], [t.saucer, 'ufo-beam', 0.7], [t.saucer + 0.5, 'coal-throw', 0.9], [t.saucer + 0.8, 'ufo-down', 1], [t.sun + 0.1, 'firework', 0.8],
   [t.game, 'throw', 0.6], [t.wipe[0], 'build', 1], [t.wipe[1], 'build', 1, 5], ...many(4, t.crew + 0.12, 0.36, 'pop', 0.8, (i) => i * 4), [t.zero, 'stamp-naughty', 1],
-  [t.mode, 'bell', 1.1], [t.mode + 0.05, 'firework', 0.7], [t.mode + 0.75, 'pop', 0.7], [L.obv.a + 0.1, 'badge', 0.6],
+  [t.mode, 'bell', 1.1], [t.mode + 0.05, 'firework', 0.7], [t.mode + 0.75, 'pop', 0.7], [L.none.b - 0.1, 'deny', 0.6], [L.obv.a + 0.1, 'badge', 0.6],
 ].map(([a, ...x]) => [r(a), ...x]);
 {
   await build({ entryPoints: [`${ROOT}/tools/film/sound.ts`], bundle: true, format: 'iife', outfile: `${WORK}/sound.js`, logLevel: 'error' });

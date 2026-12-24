@@ -16,7 +16,8 @@
   .logo { position: relative; display: inline-block; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.045em; transform: rotate(-3deg); }
   .logo span { display: block; -webkit-text-stroke: 0.11em var(--ink); paint-order: stroke fill; }
   .logo .a { color: var(--cream); text-shadow: 0 0.03em 0 #b9142a, 0 0.055em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.13em 0 var(--ink); }
-  .logo .b { color: var(--gold); margin-left: 0.5em; text-shadow: 0 0.03em 0 #a35c00, 0 0.055em 0 #a35c00, 0 0.08em 0 #a35c00, 0 0.13em 0 var(--ink); }
+  .logo .b { color: #a4ee3f; margin-left: 0.5em; text-shadow: 0 0.03em 0 #4f9d12, 0 0.055em 0 #4f9d12, 0 0.08em 0 #4f9d12, 0 0.13em 0 var(--ink); }
+  .logo .c { margin-top: 0.12em; font-size: 0.56em; color: var(--cream); text-align: left; text-shadow: 0 0.04em 0 #b9142a, 0 0.08em 0 #b9142a, 0 0.12em 0 #b9142a, 0 0.2em 0 var(--ink); -webkit-text-stroke-width: 0.17em; }
   .logo .hat { position: absolute; left: -0.16em; top: -0.3em; width: 0.8em; transform: rotate(-16deg); }
   .logo .hat svg { position: static; display: block; width: 100%; }
   .btn { display: inline-block; padding: 0.28em 0.9em 0.38em; border-radius: 0.5em; background: var(--red); color: var(--cream); border: 5px solid var(--ink); box-shadow: 0 7px 0 var(--ink), inset 0 -7px 0 #b9142a; font-size: 46px; }
@@ -38,7 +39,7 @@
   const pop = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -9 * k) * Math.cos(k * 9.5));
   const el = (cls, html = '', css = '', parent = stage) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; e.style.cssText = css; parent.append(e); return e; };
   const HAT = '<svg viewBox="0 0 120 96"><g stroke="#0a1026" stroke-width="5" stroke-linejoin="round"><path d="M18 74C22 34 46 8 80 12c16 2 24 14 22 34L88 42c-2-8-8-10-12-6 8 12 12 26 12 40z" fill="#e0283d"/><rect x="8" y="68" width="90" height="22" rx="11" fill="#fff"/><circle cx="99" cy="52" r="12" fill="#fff"/></g><path d="M30 60c4-20 16-34 34-38" fill="none" stroke="#ff7a88" stroke-width="6" stroke-linecap="round"/></svg>';
-  const LOGO = `<div class="logo"><span class="a">Santa</span><span class="b">Mode</span><i class="hat">${HAT}</i></div>`;
+  const LOGO = `<div class="logo"><span class="a">Santa</span><span class="b">Slop</span><span class="c">Protocol</span><i class="hat">${HAT}</i></div>`;
 
   // ------------------------------------------------------------ the cut: scene, from, to, second of the scene at `from`, speed
   const CUT = [
@@ -273,8 +274,8 @@
   back.src = `${WORK}hero/${String(414).padStart(4, '0')}.jpg`;
   back.style.cssText = 'position:absolute;inset:-20px;width:1320px;height:760px;object-fit:cover;filter:blur(5px) brightness(.62) saturate(1.1)';
   end.append(back);
-  const logo = el('', LOGO, 'position:absolute;left:0;right:0;top:120px;text-align:center;font-size:170px', end);
-  const line = el('word', 'The Santa game that builds itself', 'left:640px;top:462px;font-size:50px;text-transform:none;letter-spacing:-.01em', end);
+  const logo = el('', LOGO, 'position:absolute;left:0;right:0;top:76px;text-align:center;font-size:158px', end);
+  const line = el('word', 'He gambled it all. AI builds it back.', 'left:640px;top:468px;font-size:50px;text-transform:none;letter-spacing:-.01em', end);
   const btn = el('', '<span class="btn">Play now</span>', 'position:absolute;left:0;right:0;top:556px;text-align:center', end);
   show(end, 70.15, 99, (t) => {
     end.style.opacity = ramp(t, 70.15, 70.35);
